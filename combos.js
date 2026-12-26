@@ -11,7 +11,7 @@ const COMBOS=[
 {id:'ward',g:'Загін',n:'Лазарет',any:2,of:['heart','chalice','bouquet','phoenix','bat'],t:'коли ці речі лікують, вони ще й дають пів стільки щита',f:u=>u.forEach(x=>x.s.sh+=Math.round(x.s.heal/2))},
 {id:'dungeon',g:'Загін',n:'Катівня',any:2,of:['chain','fork','xbow','cleaver','skull','spider'],t:'сусіди цих речей на 20% швидші',f:(u,T,A)=>fastS(nbS(u,A),.2)},
 {id:'seer',g:'Загін',n:'Кабінет провидиці',any:2,of:['orb','glass','book','scales','lantern','mask'],t:'сусіди цих речей мають +25% шанс подвійної дії',f:(u,T,A)=>nbS(u,A).forEach(x=>x.s.crit+=.25)},
-{id:'giants',g:'Велети',n:'Поступ велетів',any:2,of:['axe','scythe','fist','coffin','cannon','trap'],t:'їхні удари проходять крізь щит і приголомшують річ ворога на 1 с',f:u=>u.forEach(x=>{x.s.pierce=1;x.s.slow+=1})},
+{id:'giants',g:'Велети',n:'Поступ велетів',any:2,of:['axe','scythe','fist','coffin','cannon','trap'],t:'приголомшують річ ворога на 1 с, а удари багаторазових ще й проходять крізь щит',f:u=>u.forEach(x=>{if(!x.s.once)x.s.pierce=1;x.s.slow+=1})},
 {id:'siege',g:'Велети',n:'Облога',any:2,of:['barrel','cannon','cauldron','dragon','claw','hydra'],t:'перша дія кожної з цих речей на 60% сильніша',f:u=>u.forEach(x=>x.s.first2=1)},
 {id:'keep',g:'Велети',n:'Фортеця',any:2,of:['gargoyle','obelisk','throne','trap','barrel','fist'],t:'на початку бою отримуєш 100 щита',f:(u,T)=>T.sh+=100},
 {id:'volley',g:'Залп',n:'Останній залп',any:3,of:Object.keys(ITEMS).filter(k=>ITEMS[k].once),t:'усі твої одноразові речі на 20% сильніші',f:u=>pow(u,1.2)},
@@ -45,9 +45,35 @@ const COMBOS=[
 {id:'will',n:'Залізна воля',pair:[['thornc','gaunt'],['mirror','gargoyle']],t:'на початку бою два удари ворога не завдають шкоди',f:(u,T)=>T.parry+=2},
 {id:'confess',n:'Кривава сповідь',pair:[['rosary'],['knife','sword']],t:'зброя лікує тебе на всю завдану шкоду',f:u=>is(u,'knife','sword').forEach(x=>x.s.leech+=1)}];
 // герой: яким комбо потрібно на 1 річ менше
-const HCOMBO={h0:['blades','hoard'],h4:['wall','arsenal'],h3:['blaze','lights'],h2:['plague','nest'],h1:['blood'],h5:[]};
-const HCT={h0:'«Рій лез» і «Скарб мерця»: на 1 річ менше',h4:'«Стіна» й «Арсенал»: на 1 річ менше',h3:'«Пожежа» й «Сотня вогників»: на 1 річ менше',h2:'«Чума» й «Осине гніздо»: на 1 річ менше',h1:'«Жива кров»: на 1 річ менше',h5:'бонуси першої й останньої речі в півтора раза більші'};
+const HCOMBO={h0:['hoard'],h4:['wall','arsenal'],h3:['blaze','lights'],h2:['plague','nest'],h1:['blood'],h5:[]};
+const HCT={h0:'«Скарб мерця»: на 1 річ менше',h4:'«Стіна» й «Арсенал»: на 1 річ менше',h3:'«Пожежа» й «Сотня вогників»: на 1 річ менше',h2:'«Чума» й «Осине гніздо»: на 1 річ менше',h1:'«Жива кров»: на 1 річ менше',h5:'бонуси першої й останньої речі в півтора раза більші'};
 // що активне на столі: idx — номери речей-учасників
 function comboState(l,hero){const out=[];for(const c of COMBOS){let idx=[],need=c.any||2;if(c.pair){for(let i=0;i<l.length-1&&!idx.length;i++){const a=l[i].id,b=l[i+1].id,[x,y]=c.pair;if(x.includes(a)&&y.includes(b)||x.includes(b)&&y.includes(a))idx=[i,i+1]}if(idx.length)out.push({c,idx,need,on:true});continue}
  if(hero&&HCOMBO[hero]?.includes(c.id))need--;const seen=new Set;l.forEach((x,i)=>{if(c.stat?(ITEMS[x.id].fx?.[c.stat]||x.en.some(e=>ENCH[e].k===c.stat)):c.of.includes(x.id)&&!seen.has(x.id)){idx.push(i);seen.add(x.id)}});if(idx.length)out.push({c,idx,need,on:idx.length>=need})}return out}
 const comboGold=l=>comboState(l,G?.R?.hero).reduce((a,q)=>a+(q.on&&q.c.gold||0),0);
+// ===== ГОТОВІ КОЛОДИ: набори довкола одного комбо з карт, які вже є. Нові карти й комбо потрапляють сюди самі =====
+const bPairs=(k,D)=>COMBOS.filter(c=>c.pair&&c.pair.some((l,i)=>l.includes(k)&&c.pair[1-i].some(z=>z!==k&&D.includes(z)))),
+ bIn=(c,k)=>c.pair?false:c.stat?!!ITEMS[k].fx?.[c.stat]:c.of.includes(k);
+// на скільки відсотків частіше виграють столи з цією картою: зміряно тисячами дуелей на випадкових колодах. Нова карта без числа вважається середньою
+const PW={mine:2,host:-3,femur:1,censer:-3,scroll:1,herbs:4,stake:-3,mirror:2,spade:-1,obelisk:-3,candle:2,urn:-1,idol:-6,torch:-3,cleaver:-7,key:2,puppet:-4,shroom:3,fork:-1,helm:-5,snake:1,ring:2,mask:4,nails:5,sack:1,whet:-2,dice:-3,knife:-1,jaw:-6,sword:-5,coin:-1,trap:-8,bomb:1,cage:12,shield:1,vial:-1,cannon:-6,eyejar:1,powder:5,syringe:-5,cocoon:-1,gaunt:-1,gear:2,book:4,frog:8,bellows:4,tower:22,skull:-3,wick:7,thornc:2,lantern:-7,bouquet:-7,tentacle:-9,hand:5,barrel:7,doll:4,boghand:-9,sickle:-1,spider:-2,cauldron:-5,sundial:-1,bat:12,axe:-10,thirst:7,hammer:-2,coffin:7,crystal:-2,rocket:3,bblade:5,chalice:-1,moon:13,pend:-1,horn:19,mace:4,crown:4,heart:7,xbow:-4,pouch:-11,phoenix:7,artery:-6,hydra:-6,scythe:-7,orb:7,tongue:-13,bell:-2,feather:-4,dragon:-4,gargoyle:-2,ember:-12,claw:-5,scepter:3,smith:-11};
+// наскільки карта k пасує до вже обраних D у колоді на тему c
+function bGain(k,D,c,h){const I=ITEMS[k],n=D.filter(z=>bIn(c,z)).length,w=D.map(z=>ITEMS[z].w),once=D.filter(z=>ITEMS[z].once).length;let s=(PW[k]||0)*.28+(CLS[k]?.7:0);
+ if(bIn(c,k))s+=n<5?3.2:n<7?1.5:.3;
+ s+=Math.min(3,bPairs(k,D).length*1.8);
+ s+=Math.min(1.5,COMBOS.filter(q=>q!==c&&!q.pair&&q.id!=='arsenal'&&bIn(q,k)&&D.some(z=>bIn(q,z))).length*.4);
+ if(I.reload||I.reloadAll){const f=D.filter(z=>fits(k,z)).length;s+=f>1&&!D.some(z=>ITEMS[z].reload===I.reload&&I.reload)?1.6:-4}
+ if(I.once){s+=D.some(z=>(ITEMS[z].reload||ITEMS[z].reloadAll)&&fits(z,k))?.9:0;if(c.id!=='volley'&&once>2)s-=2.5}
+ if(I.w===3&&w.filter(z=>z===3).length>3)s-=1.8;if(I.w===1&&w.filter(z=>z===1).length<4)s+=.7;
+ if(!I.fx?.dmg&&!I.fx?.psn&&!I.fx?.brn&&D.length>5&&D.filter(z=>['dmg','psn','brn'].some(q=>ITEMS[z].fx?.[q])).length<6)s-=2;
+ return s}
+function bMake(h,c,own){const P=poolOf(h).filter(own);if(P.length<DECK)return null;let D=[];const add=()=>{let b=null,v=-1e9;const com=D.filter(z=>!CLS[z]).length;for(const k of P){if(D.includes(k)||!CLS[k]&&com>=DECK-OWNMIN)continue;const g=bGain(k,D,c,h);if(g>v){v=g;b=k}}if(b)D.push(b);return!!b};
+ while(D.length<DECK&&add());if(D.length<DECK)return null;
+ // друге коло: кожну карту ще раз звіряємо з рештою колоди
+ for(let i=0;i<DECK*2;i++){D.shift();if(!add())return null}
+ return deckBad(D,h)?null:{c,d:D,n:D.filter(k=>bIn(c,k)).length,s:D.reduce((a,k)=>a+bGain(k,D.filter(z=>z!==k),c,h),0),p:COMBOS.filter(q=>q.pair&&q.pair[0].some(a=>D.includes(a)&&q.pair[1].some(b=>b!==a&&D.includes(b))))}}
+// теми, заради яких героя й беруть: вони йдуть першими
+const BSIG={h0:['volley','hoard'],h4:['wall','arsenal','giants'],h3:['blaze','lights','siege'],h2:['plague','nest'],h1:['blood','ward','blades'],h5:['seer','arsenal']};
+function builds(h,own=k=>!!G.own[k]){const o=[],L=COMBOS.filter(c=>!c.pair&&(c.stat||c.of)).map(c=>bMake(h,c,own)).filter(b=>b&&b.n>=(b.c.any||2)-(HCOMBO[h].includes(b.c.id)?1:0)+(b.c.stat?1:0)).map(b=>({...b,o:b.s+(BSIG[h].includes(b.c.id)?24-BSIG[h].indexOf(b.c.id)*8:0)+(b.n<3?-10:0)})).sort((a,b)=>b.o-a.o);
+ for(const lim of[8,9,10])for(const b of L)if(o.length<4&&!o.includes(b)&&o.every(q=>q.d.filter(k=>b.d.includes(k)).length<=lim))o.push(b);
+ // чого бракує для найсильнішого вигляду цієї ж колоди
+ return o.map(b=>{const f=bMake(h,b.c,()=>true);return{...b,fut:f?f.d.filter(k=>!own(k)).sort((x,y)=>bIn(b.c,y)-bIn(b.c,x)||ITEMS[y].r-ITEMS[x].r).slice(0,3):[]}})}
