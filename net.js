@@ -26,7 +26,7 @@ async function startDuel(me,op){LB.go=true;room.presence({q:2,go:op,b:Date.now()
 const opP=()=>DU?.nr.peers().find(p=>p.peer===DU.op)||null;
 // раз на пів секунди: таймер, зв'язок, готовність
 function duGap(){const n=Date.now();if(n-(DU.lt||n)>3000){DU.seen=n;DU.stall=0}DU.lt=n}
-function duTick(){if(!DU||DU.end||DU.local||DU.code)return;duGap();lkKeep();const o=opP(),now=Date.now();if(o){DU.seen=now;if(o.presence.gone&&!(B&&!B.over&&opB()?.t===99999))return forfeit('Суперник здався')}else if(now-DU.seen>(DU.far||14000))return forfeit('Суперник зник');
+function duTick(){if(!DU||DU.end||DU.local||DU.code)return;duGap();lkKeep();const o=opP(),now=Date.now();if(o){DU.seen=now;if(o.presence.gone&&!(B&&!B.fin&&opB()?.t===99999))return forfeit('Суперник здався')}else if(now-DU.seen>(DU.far||14000))return forfeit('Суперник зник');
  if(R?.mode==='duel'&&view==='run'){if(R.dl&&now>R.dl&&DU.ready!==DU.round&&!lock){if(R.st!=='duel'){R.rc=R.loot=R.foes=null;R.goods=[];bag=foeI=false;R.side=false;R.fresh=false;R.node=null;R.st='duel';sel=null;draw()}if(R.table.length||R.stash.length){if(!R.table.length)R.table.push(R.stash.shift());ready()}}
   const e=$('#dl');if(e&&R.dl)e.textContent=(DU.ready===DU.round?'готово':Math.max(0,Math.ceil((R.dl-now)/1000))+' с')+(DU.ready!==DU.round&&o?.presence.r===DU.round?', він готовий':'')+(!o&&now-DU.seen>3000?', друг відійшов':'');
   if(DU.ready===DU.round&&!B){const s=DU.hs?.r===DU.round?DU.hs.s:o&&o.presence.r===DU.round&&o.presence.s;if(s)duelFight(s)}}}
@@ -34,14 +34,26 @@ setInterval(duTick,500);
 function ready(){if(DU?.local)return clFight();if(DU?.code)return cdReady();if(!DU||DU.ready===DU.round)return;DU.ready=DU.round;DU.snap=snap(R,R.wins);DU.nr.presence({r:DU.round,s:DU.snap,b:null,pb:DU.lb||null}).catch(()=>{});sel=null;draw();duTick()}
 function duelFight(raw){const mine=unsnap(JSON.parse(JSON.stringify(DU.snap))),his=unsnap(raw);if(!his)return forfeit('Стіл суперника пошкоджено');const a=duelSide(mine,his.fp,his.fb),b=duelSide(his,mine.fp,mine.fb);
  DU.hs={r:DU.round,s:raw};DU.in=DU.res||[];if(!DU.res)DU.hz=0;DU.res=null;DU.pt=-1;DU.stall=0;openFight(DU.host?a:b,DU.host?b:a,hstr(DU.name+':'+DU.round)|0,DU.host?0:1,{id:his.hero,n:HERO(his.hero).n,tr:{t:HERO(his.hero).p}},true)}
-// крок спільного бою: далі йдемо, лише коли знаємо всі дії суперника до цього кроку
 const opB=()=>{const q=opP()?.presence;return q?.b?.r===DU.round?q.b:q?.pb?.r===DU.round?q.pb:null};
-function duelStep(){duGap();const o=opB(),ot=o&&o.r===DU.round?nm(o.t,0,1e4):0;if(B.tick>=ot+DLY){if(!DU.stall)DU.stall=Date.now();if(Date.now()-DU.stall>(DU.far||14000))forfeit('Суперник не відповідає');return false}DU.stall=0;
- const L=[];for(const[t,s,i]of DU.in)if(t===B.tick)L.push([B.me,s,i]);const h=o&&o.r===DU.round&&Array.isArray(o.i)?o.i:[];for(const q of h)if(Array.isArray(q)&&q[0]===B.tick)L.push([1-B.me,q[1],q[2]]);L.sort((x,y)=>x[0]-y[0]);for(const[by,s,i]of L)act(B,by,s===-1?{h:1}:{s:s?1:0,i:nm(i,0,9)|0});
- show(step(B));if(B.tick%4===0||B.over)pubB();return true}
-// hz — крок, до якого суперник уже знає мої дії: після перезапуску сторінки повторюємо бій до нього й нового не додаємо
-const pubB=()=>{if(!DU)return;DU.hz=B.over?99999:Math.max(DU.hz||0,B.tick);DU.lb={r:DU.round,t:DU.hz,i:DU.in};lkKeep();DU.nr.presence({b:DU.lb}).catch(()=>{})};
-function duelAct(s,i){if(B.tick<(DU.hz||0)-DLY)return false;const T=B.P[B.me],pend=DU.in.filter(q=>q[0]>=B.tick&&(s===-1?q[1]===-1:q[1]!==-1)).length;if(s===-1?(T.used||pend):T.souls-pend<1)return false;DU.in.push([B.tick+DLY,s,i]);pubB();return true}
+// Бій іде вперед, не чекаючи суперника: вважаємо, що він нічого не натиснув. Якщо його дія прийшла пізно,
+// миттєво перераховуємо бій від початку вже з нею. Чекаємо лише тоді, коли його не чути довше за AHEAD кроків
+const AHEAD=120,opT=()=>{const o=opB();return o?nm(o.t,0,1e5):0},opI=()=>{const i=opB()?.i;return Array.isArray(i)?i.filter(q=>Array.isArray(q)&&Number.isInteger(q[0])):[]};
+function duInputs(S,h){const L=[];for(const[t,s,i]of DU.in)if(t===S.tick)L.push([B.me,s,i]);for(const q of h)if(q[0]===S.tick)L.push([1-B.me,q[1],q[2]]);L.sort((x,y)=>x[0]-y[0]);for(const[by,s,i]of L)act(S,by,s===-1?{h:1}:{s:s?1:0,i:nm(i,0,9)|0})}
+function duRewind(h,from){const N=B.mk(),goal=B.tick,ev=[],o=1-B.me;N.sm=N.P.map(T=>T.it.map(()=>0));while(N.tick<goal&&!N.over){const t=N.tick;duInputs(N,h);const e=step(N);tally(N,e);if(t>=from)for(const x of e)if(x.k==='hero'&&x.p===o||x.k==='tap'&&h.some(q=>q[0]===t))ev.push(x)}
+ N.P.forEach((T,p)=>{const O=B.P[p];T.b=O.b;T.pic=O.pic;T.it.forEach((v,i)=>{v.el=O.it[i].el;v.cv=O.it[i].cv})});Object.assign(B,N);B.sum=B.sm[B.me];show(ev,1)}
+// нові дії суперника: чи є серед них такі, що мали статися раніше, ніж показано
+function duSync(){const h=opI(),t=opT();if(t!==B.ot){B.ot=t;B.oa=performance.now()}if(h.length>(B.on||0)){const l=h.slice(B.on||0).filter(q=>q[0]<B.tick);B.on=h.length;if(l.length)duRewind(h,Math.min(...l.map(q=>q[0])))}return h}
+function duWait(){duGap();const n=Date.now();if(!DU.stall)DU.stall=n;const e=$('#say');if(e&&n-DU.stall>500){B.wt=1;e.innerHTML='<b style="color:#ffd766">Чекаю на друга…</b>'}if(n-DU.stall>(DU.far||14000))forfeit('Суперник не відповідає')}
+const duGo=()=>{DU.stall=0;if(B.wt){B.wt=0;const e=$('#say');if(e)e.textContent=''}};
+// кінець бою остаточний, коли суперник уже не може нічого додати до нього
+const duSure=()=>opT()+DLY>=B.tick;
+// на скільки кроків я попереду суперника; за темпом обидва тихо підлаштовуються
+const duLead=()=>B.ot&&B.ot<99999?B.tick-B.ot-Math.min(AHEAD,(performance.now()-B.oa)/1000*TPS):B.ot?-99:0;
+const duPace=()=>{const d=duLead();return d>50?.7:d>24?.9:d<-20?6:d<-8?1.5:1};
+function duelStep(quiet){duGap();const h=opI();if(B.tick>=opT()+DLY+AHEAD){duWait();return false}duGo();duInputs(B,h);const e=step(B);quiet?tally(B,e):show(e);if(B.tick%4===0||B.over)pubB();return true}
+// hz — крок, до якого суперник уже знає мої дії: дію ставимо лише після нього
+const pubB=()=>{if(!DU)return;DU.hz=B.fin?99999:Math.max(DU.hz||0,B.tick);DU.lb={r:DU.round,t:DU.hz,i:DU.in};lkKeep();DU.nr.presence({b:DU.lb}).catch(()=>{})};
+function duelAct(s,i){const h=Math.max(B.tick,DU.hz||0);if(h-B.tick>20)return false;const T=B.P[B.me],pend=DU.in.filter(q=>q[0]>=B.tick&&(s===-1?q[1]===-1:q[1]!==-1)).length;if(s===-1?(T.used||pend):T.souls-pend<1)return false;DU.in.push([h+DLY,s,i]);pubB();return true}
 function endDuel(){const d=DU;DU=null;lkDrop();if(!d?.local)room?.presence({q:0,pair:null,go:null}).catch(()=>{});if(d){d.end=true;d.nr.presence({gone:1}).catch(()=>{});setTimeout(()=>d.nr.leave().catch(()=>{}),1500)}G.R=G.pve||null;G.pve=null;R=G.R;save()}
 function forfeit(why){if(!DU||DU.end)return;cancelAnimationFrame(raf);const n=10;G.bones+=DU.my>0||DU.round>1?25:n;endDuel();B=null;sel=null;view='menu';draw();toast(why+'. Перемога твоя!',1);Z.win()}
 // ----- привиди -----
