@@ -7,7 +7,7 @@ async function netInit(){const c=self.claude;if(!c?.use){netS='off';return netDr
  try{room=await c.use('room')}catch{}if(!room){netS='off';return netDraw()}netS='on';room.presence({v:VER,q:0}).catch(()=>{});room.onPeers(()=>{if(LB)match();netDraw()},e=>{netE=e?.code||'';netS='off';room=null;LB=null;netDraw()});netDraw()}
 let ndT=0;function netDraw(){if(view!=='duel'||ndT)return;ndT=setTimeout(()=>{ndT=0;if(view==='duel')draw()},120)}
 // VER міняємо з кожною зміною правил бою: різні версії не грають одна з одною
-const VER=20,LIVE=13000,skip={};
+const VER=21,LIVE=13000,skip={};
 const alive=p=>p.sameTab||p.updatedAt==null||Date.now()-p.updatedAt<LIVE,seekers=()=>people().filter(p=>p.presence.q===1&&p.presence.v===VER&&alive(p)&&!(skip[p.peer]>Date.now()));
 function seek(){if(!room)return;LB={pair:null,ok:null,t:Date.now(),pt:0};room.presence({q:1,v:VER,pair:null,go:null,h:G.hero,b:Date.now()}).catch(()=>{});match();draw()}
 function unseek(){LB=null;room?.presence({q:0,pair:null,go:null}).catch(()=>{})}
@@ -34,11 +34,29 @@ const rmText=()=>{if(RM?.kind!=='net')return'';const o=rmPeer();return RM.gone?'
 function rmTick(){if(RM?.kind!=='net')return;const o=rmPeer();if(o){RM.seen=Date.now();if(o.presence.gone)RM.gone=true;if(!RM.gone&&RM.on&&(o.presence.rq===RM.g||o.presence.g===RM.g))return rmStart(o)}const t=rmText();if(t!==RM.t){RM.t=t;const e=$('#rmt'),b=$('#rmb');if(e)e.textContent=t;if(b){b.disabled=!!RM.gone;b.textContent=RM.gone?'Суперник вийшов':o?.presence.rq===RM.g?'Реванш! Він готовий':'Реванш'}if(o?.presence.rq===RM.g&&!RM.on)Z.bell()}}
 setInterval(rmTick,400);
 function rmReady(){if(needDeck(G.hero))return;if(RM.kind==='cl'){const h=RM.hero,sc=RM.sc;RM=null;startClaude(h);DU.sc=sc;return}if(RM.kind==='code'){const sc=RM.sc;RM=null;cdStart();DU.sc=sc;return}if(RM.gone)return toast('Суперник вийшов із гри');RM.on=!RM.on;RM.nr.presence({rq:RM.on?RM.g:null,h:G.hero}).catch(()=>{});Z.put();draw();rmTick()}
-function rmStart(o){const q=RM;RM=null;DU={nr:q.nr,me:q.me,op:q.op,host:q.me<q.op,name:q.base+'#'+q.g,base:q.base,g:q.g,sc:q.sc,round:1,my:0,his:0,seen:Date.now(),last:null,ready:0,...(q.link?{far:60000,link:q.link}:{})};room?.presence({q:3}).catch(()=>{});q.nr.presence({g:q.g,rq:null,r:0,s:null,b:null,pb:null,h:G.hero}).catch(()=>{});
+function rmStart(o){const q=RM;RM=null;DU={nr:q.nr,me:q.me,op:q.op,host:q.me<q.op,name:q.base+'#'+q.g,base:q.base,g:q.g,sc:q.sc,round:1,my:0,his:0,seen:Date.now(),last:null,ready:0,...(q.link?{far:AWAY,link:q.link}:{})};room?.presence({q:3}).catch(()=>{});q.nr.presence({g:q.g,rq:null,r:0,s:null,b:null,pb:null,aw:null,h:G.hero}).catch(()=>{});
  G.pve=G.R?.mode==='duel'?null:G.R;G.R=newR('duel');R=G.R;R.wins=1;R.gold+=6;R.dl=Date.now()+DTIME;view='run';Z.bell();sel=null;draw();toast(`Реванш${HERO(o.presence.h)?`! Суперник: ${HERO(o.presence.h).n}`:'!'} Матчі ${q.sc[0]} : ${q.sc[1]}`,1)}
 // раз на пів секунди: таймер, зв'язок, готовність
-function duGap(){const n=Date.now();if(n-(DU.lt||n)>3000){DU.seen=n;DU.stall=0}DU.lt=n}
-function duTick(){if(!DU||DU.end||DU.local||DU.code)return;duGap();lkKeep();const o=opP(),now=Date.now();if(o){DU.seen=now;if(o.presence.gone&&!(B&&!B.fin&&opB()?.t===99999))return forfeit('Суперник здався')}else if(now-DU.seen>(DU.far||14000))return forfeit('Суперник зник');
+// сторінка спала (айфон згорнув гру): час у крамницях не минув, а після двох хвилин дуель програно
+function duGap(){const n=Date.now(),d=n-(DU.lt||n);if(d>3000){DU.seen=DU.ls=n;DU.aw=DU.stall=0;if(DU.link){if(R?.dl)R.dl+=d;if(d>AWAY)DU.late=1}}DU.lt=n}
+// ----- пауза: суперник вийшов, згорнув гру або втратив зв'язок. Чекаємо до двох хвилин, далі перемога тому, хто в грі -----
+const AWAY=self.TORG_AWAY||120000;
+// повертає true, доки гра стоїть
+function duPause(o,now){if(!DU.link)return false;const dt=Math.min(3000,now-(DU.pt0||now));DU.pt0=now;let k='',t=0;
+ if(o?.presence.wn){duLose('Тебе не було понад 2 хвилини');return true}
+ if(DU.late&&!o){DU.lw=DU.nr.up()?DU.lw||now:now;if(now-DU.lw>8000){duLose('Тебе не було понад 2 хвилини');return true}k='Перевіряю, чи суперник ще тут…'}else DU.late=DU.lw=0;
+ if(document.hidden){DU.hid=DU.hid||now;if(R?.dl)R.dl+=dt;DU.ls=now;DU.aw=0;return true}DU.hid=0;
+ if(!DU.nr.up()){DU.of=DU.of||now;DU.ls=now;DU.aw=0;t=now-DU.of;if(t>AWAY){duLose('Зв’язку не було понад 2 хвилини');return true}if(t>4000)k='Немає зв’язку. Пробую повернутися…'}
+ else{DU.of=0;if(!k){if(o&&!o.presence.aw){DU.aw=0;DU.ls=o.updatedAt||now}else{const b=DU.ls||DU.seen||now;if(o||now-b>8500)DU.aw=DU.aw||(o?now:b);if(DU.aw){t=now-DU.aw;if(t>AWAY){forfeit('Суперника не було понад 2 хвилини',1);return true}k=(opWho()||'Суперник')+' поза грою. Чекаю на повернення'}}}}
+ DU.pz=!!k;if(k&&R?.dl)R.dl+=dt;pzShow(k,t);return!!k}
+function pzShow(k,t){let e=$('#pz');if(!k){e?.remove();return}if(!e){dragOff();$('#fx').insertAdjacentHTML('beforebegin','<div id="pz"><div class="pan"><h2>Пауза</h2><p></p><b class="f"></b></div></div>');e=$('#pz')}e.querySelector('p').textContent=k;e.querySelector('b').textContent=t?mmss(AWAY-t):''}
+const mmss=v=>{v=Math.max(0,Math.ceil(v/1000));return(v/60|0)+':'+String(v%60).padStart(2,'0')};
+document.addEventListener('visibilitychange',()=>{if(!DU?.link||DU.end)return;const h=document.hidden;if(h)lkKeep();else duGap();DU.nr.presence({aw:h?1:null}).catch(()=>{});if(!h){DU.hid=0;duTick()}});
+function duLose(why){cancelAnimationFrame(raf);endDuel();B=null;sel=null;view='menu';draw();toast(why+'. Перемога в суперника')}
+// вийти з дуелі, щоб потім повернутися: стан лишається на пристрої, суперник бачить паузу
+function duLeave(){const d=DU;cancelAnimationFrame(raf);lkKeep(1);d.end=true;d.nr.presence({aw:1}).catch(()=>{});d.nr.drop();DU=null;B=null;pzShow('');G.R=G.pve||null;G.pve=null;R=G.R;save()}
+function duAsk(){document.querySelector('.askq')?.remove();app.insertAdjacentHTML('beforeend','<div class="end askq"><div class="pan"><h2>Вийти з дуелі?</h2><p>Суперник побачить паузу. На повернення є 2 хвилини, потім перемога дістанеться йому.</p><button class="btn go" data-a="stay">Лишитися</button><div class="two" style="margin-top:8px"><button class="btn" data-a="duaway">Вийти на час</button><button class="btn" data-a="duquit">Здатися</button></div></div></div>')}
+function duTick(){if(!DU||DU.end||DU.local||DU.code)return;duGap();lkKeep();const o=opP(),now=Date.now();if(o?.presence.gone&&!o.presence.wn&&!(B&&!B.fin&&opB()?.t===99999))return forfeit('Суперник здався');if(duPause(o,now)||!DU||DU.end)return;if(DU.link)DU.seen=now;if(o){DU.seen=now;if(o.presence.gone&&!(B&&!B.fin&&opB()?.t===99999))return forfeit('Суперник здався')}else if(now-DU.seen>(DU.far||14000))return forfeit('Суперник зник');
  if(R?.mode==='duel'&&view==='run'){if(R.dl&&now>R.dl&&DU.ready!==DU.round&&!lock){if(R.st!=='duel'){R.rc=R.loot=R.foes=null;R.goods=[];bag=foeI=false;R.side=false;R.fresh=false;R.node=null;R.st='duel';sel=null;draw()}if(R.table.length||R.stash.length){if(!R.table.length)R.table.push(R.stash.shift());ready()}}
   const e=$('#dl');if(e&&R.dl)e.textContent=(DU.ready===DU.round?'готово':Math.max(0,Math.ceil((R.dl-now)/1000))+' с')+(DU.ready!==DU.round&&o?.presence.r===DU.round?' · друг готовий':'')+(!o&&now-DU.seen>3000?', друг відійшов':'');
   if(DU.ready===DU.round&&!B){const s=DU.hs?.r===DU.round?DU.hs.s:o&&o.presence.r===DU.round&&o.presence.s;if(s)duelFight(s)}}}
@@ -55,19 +73,19 @@ function duRewind(h,from){const N=B.mk(),goal=B.tick,ev=[],o=1-B.me;N.sm=N.P.map
  N.P.forEach((T,p)=>{const O=B.P[p];T.b=O.b;T.pic=O.pic;T.it.forEach((v,i)=>{v.el=O.it[i].el;v.cv=O.it[i].cv})});Object.assign(B,N);B.sum=B.sm[B.me];show(ev,1)}
 // нові дії суперника: чи є серед них такі, що мали статися раніше, ніж показано
 function duSync(){const h=opI(),t=opT();if(t!==B.ot){B.ot=t;B.oa=performance.now()}if(h.length>(B.on||0)){const l=h.slice(B.on||0).filter(q=>q[0]<B.tick);B.on=h.length;if(l.length)duRewind(h,Math.min(...l.map(q=>q[0])))}return h}
-function duWait(){duGap();const n=Date.now();if(!DU.stall)DU.stall=n;const e=$('#say');if(e&&n-DU.stall>500){B.wt=1;e.innerHTML='<b style="color:#ffd766">Чекаю на друга…</b>'}if(n-DU.stall>(DU.far||14000))forfeit('Суперник не відповідає')}
+function duWait(){duGap();if(DU.pz){DU.stall=0;return}const n=Date.now();if(!DU.stall)DU.stall=n;const e=$('#say');if(e&&n-DU.stall>500){B.wt=1;e.innerHTML='<b style="color:#ffd766">Чекаю на друга…</b>'}if(n-DU.stall>(DU.far||14000))forfeit('Суперник не відповідає')}
 const duGo=()=>{DU.stall=0;if(B.wt){B.wt=0;const e=$('#say');if(e)e.textContent=''}};
 // кінець бою остаточний, коли суперник уже не може нічого додати до нього
 const duSure=()=>opT()+DLY>=B.tick;
 // на скільки кроків я попереду суперника; за темпом обидва тихо підлаштовуються
 const duLead=()=>B.ot&&B.ot<99999?B.tick-B.ot-Math.min(AHEAD,(performance.now()-B.oa)/1000*TPS):B.ot?-99:0;
 const duPace=()=>{const d=duLead();return d>50?.7:d>24?.9:d<-20?6:d<-8?1.5:1};
-function duelStep(quiet){duGap();const h=opI();if(B.tick>=opT()+DLY+AHEAD){duWait();return false}duGo();duInputs(B,h);const e=step(B);quiet?tally(B,e):show(e);if(B.tick%4===0||B.over)pubB();return true}
+function duelStep(quiet){duGap();if(DU.pz)return false;const h=opI();if(B.tick>=opT()+DLY+AHEAD){duWait();return false}duGo();duInputs(B,h);const e=step(B);quiet?tally(B,e):show(e);if(B.tick%4===0||B.over)pubB();return true}
 // hz — крок, до якого суперник уже знає мої дії: дію ставимо лише після нього
 const pubB=()=>{if(!DU)return;DU.hz=B.fin?99999:Math.max(DU.hz||0,B.tick);DU.lb={r:DU.round,t:DU.hz,i:DU.in};lkKeep();DU.nr.presence({b:DU.lb}).catch(()=>{})};
 function duelAct(s,i){const h=Math.max(B.tick,DU.hz||0);if(h-B.tick>20)return false;const T=B.P[B.me],pend=DU.in.filter(q=>q[0]>=B.tick&&(s===-1?q[1]===-1:q[1]!==-1)).length;if(s===-1?(T.used||pend):T.souls-pend<1)return false;DU.in.push([h+DLY,s,i]);pubB();return true}
-function endDuel(){const d=DU;DU=null;lkDrop();if(!d?.local)room?.presence({q:0,pair:null,go:null}).catch(()=>{});if(d){d.end=true;d.nr.presence({gone:1}).catch(()=>{});setTimeout(()=>d.nr.leave().catch(()=>{}),1500)}G.R=G.pve||null;G.pve=null;R=G.R;save()}
-function forfeit(why){if(!DU||DU.end)return;cancelAnimationFrame(raf);const n=10;G.bones+=DU.my>0||DU.round>1?25:n;endDuel();B=null;sel=null;view='menu';draw();toast(why+'. Перемога твоя!',1);Z.win()}
+function endDuel(wn){const d=DU;DU=null;pzShow('');lkDrop();if(!d?.local)room?.presence({q:0,pair:null,go:null}).catch(()=>{});if(d){d.end=true;d.nr.presence(wn?{gone:1,wn:1}:{gone:1}).catch(()=>{});setTimeout(()=>d.nr.leave().catch(()=>{}),wn?AWAY:1500)}G.R=G.pve||null;G.pve=null;R=G.R;save()}
+function forfeit(why,wn){if(!DU||DU.end)return;cancelAnimationFrame(raf);const n=10;G.bones+=DU.my>0||DU.round>1?25:n;if(DU.link)G.dw++;endDuel(wn||DU.link);B=null;sel=null;view='menu';draw();toast(why+'. Перемога твоя!',1);Z.win()}
 // ----- привиди -----
 async function loadGhosts(){try{const q=await ddb.collection('ghosts').limit(300).get();ghosts=q.docs.map(d=>({pid:String(d.id).split('-')[1],q:d.data()})).filter(x=>x.pid!==G.pid)}catch{ghosts=ghosts||[]}}
 function keepGhost(k){const s=snap(R,k);G.gh=G.gh||{};G.gh[k]=s;if(ddb)ddb.doc(`ghosts/k${k}-${G.pid}`).set(s).catch(()=>{})}

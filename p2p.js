@@ -22,6 +22,8 @@ function linkRoom(code,id){const me=id||Math.random().toString(36).slice(2,10),t
   // live>1: бачили не лише залишок із минулого разу, а й свіжий пульс
   peers:()=>[{peer:me,presence:mine,kind:'viewer',sameTab:true},...[...P].filter(([,o])=>o.live>1&&Date.now()-o.at<9000).map(([p,o])=>({peer:p,presence:o.s,kind:'viewer',sameTab:false,updatedAt:o.at,first:o.first}))],
   onPeers:f=>{fs.push(f);return()=>fs.splice(fs.indexOf(f),1)},up:()=>B3.filter(b=>b.up()).length,
+  // вийти на час: останній стан лишається в кімнаті, щоб суперник знав про паузу
+  drop:()=>{put();off=true;clearInterval(beat);document.removeEventListener('visibilitychange',wake);setTimeout(()=>B3.forEach(b=>b.end()),900)},
   leave:async()=>{put();B3.forEach(b=>b.pub(`${topic}/${me}`,''));off=true;clearInterval(beat);document.removeEventListener('visibilitychange',wake);setTimeout(()=>B3.forEach(b=>b.end()),400)}}}
 let lkWant='',LK=null;           // кімната, де чекаємо друга: {room,code,host}
 const lkCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(5));return[...r].map(x=>a[x%a.length]).join('')},lkClean=s=>String(s||'').toUpperCase().match(/[A-HJKMNP-Z2-9]{5}(?![A-Z0-9])/)?.[0]||'';
@@ -32,14 +34,19 @@ function lkTick(){if(!LK)return;const L=LK.room.peers().filter(p=>!p.sameTab),me
  if(LK.host){const c=L.filter(p=>!p.presence.c&&p.presence.v===VER).sort((a,b)=>a.first-b.first);if(LK.go&&!c.some(p=>p.peer===LK.go))LK.go=null;if(!LK.go&&c.length){LK.go=c[0].peer;LK.room.presence({go:LK.go})}op=c.find(p=>p.peer===LK.go&&p.presence.ok===me)}
  else{const h=L.find(p=>p.presence.c&&p.presence.v===VER);if(h&&h.presence.go===me){if(!LK.ok){LK.ok=1;LK.room.presence({ok:h.peer})}op=h.presence.st===me?h:null}LK.busy=!!h?.presence.go&&h.presence.go!==me}
  const st=LK.room.up()+'|'+L.length+'|'+LK.busy+(Date.now()-(LK.t0||=Date.now())>12000);if(op)return lkStart(op);if(st!==LK.st){LK.st=st;if(view==='duel')draw()}}
-function lkStart(op){document.querySelector('#qs')?.remove();const r=LK.room,code=LK.code,me=r.me;if(LK.host)r.presence({st:op.peer});lkClose(true);DU={nr:r,me,op:op.peer,host:me<op.peer,name:'k'+code+[me,op.peer].sort().join(''),round:1,my:0,his:0,seen:Date.now(),last:null,ready:0,far:60000,link:code};r.onPeers(()=>duTick());r.presence({r:0,h:G.hero});
+function lkStart(op){document.querySelector('#qs')?.remove();const r=LK.room,code=LK.code,me=r.me;if(LK.host)r.presence({st:op.peer});lkClose(true);DU={nr:r,me,op:op.peer,host:me<op.peer,name:'k'+code+[me,op.peer].sort().join(''),round:1,my:0,his:0,seen:Date.now(),last:null,ready:0,far:AWAY,link:code};r.onPeers(()=>duTick());r.presence({r:0,h:G.hero});
  G.pve=G.R?.mode==='duel'?null:G.R;G.R=newR('duel');R=G.R;R.wins=1;R.gold+=6;R.dl=Date.now()+DTIME;view='run';Z.bell();sel=null;draw();const h=HERO(op.presence.h),w=opWho();toast(`${w||'Друг'} у грі${h?': '+h.n:''}! До трьох перемог`,1)}
 async function lkShare(){const u=lkURL(),t=`Граймо в «Прокляте торжище»! Код кімнати: ${LK.code}`;if(navigator.share){try{return await navigator.share(u?{text:t,url:u}:{text:t})}catch(e){if(e?.name==='AbortError')return}}copyT(u?t+'\n'+u:t,r=>toast(r?'Скопійовано. Надішли другові':'Продиктуй другові код '+LK.code,1))}
 // дуель живе й після перезапуску сторінки: айфон закриває фонові вкладки сам
 const DKEEP=['me','op','host','name','round','my','his','ready','snap','hs','in','hz','lb','link','far','g','base','sc','on','oi'];
-function lkKeep(){if(!DU?.link||DU.end||R?.mode!=='duel')return;const d={};for(const k of DKEEP)d[k]=DU[k];try{sessionStorage.setItem('torgd',JSON.stringify({at:Date.now(),v:VER,d,R}))}catch{}}
-function lkDrop(){try{sessionStorage.removeItem('torgd')}catch{}}
-function lkResume(){let q;try{q=JSON.parse(sessionStorage.getItem('torgd'))}catch{}lkDrop();if(!q||q.v!==VER||Date.now()-q.at>55000)return false;const r=linkRoom(q.d.link,q.d.me),d=q.d;DU={...d,nr:r,seen:Date.now(),last:null};if(d.ready===d.round&&d.hs?.r===d.round)DU.res=d.in||[];
+function lkKeep(left){if(!DU?.link||DU.end||R?.mode!=='duel')return;const d={};for(const k of DKEEP)d[k]=DU[k];const s=JSON.stringify({at:DU.hid||Date.now(),v:VER,d,R,left:left?1:0});for(const m of stores())try{m.setItem('torgd',s)}catch{}}
+// у вкладці — щоб пережити перезапуск сторінки, на пристрої — щоб повернутися й після закриття гри
+const stores=()=>{const o=[];try{o.push(sessionStorage)}catch{}try{o.push(localStorage)}catch{}return o},BACK=AWAY-8000,lkRead=m=>{try{const q=JSON.parse(m.getItem('torgd'));return q&&q.v===VER&&q.d?.link&&Date.now()-q.at<BACK?q:null}catch{return null}};
+// незавершена дуель, у яку ще можна встигнути повернутися
+const lkBack=()=>{if(DU||inClaude())return null;const q=lkRead(self.localStorage);return q&&(q.left||Date.now()-q.at>3500)?q:null};
+let bkS='';setInterval(()=>{if(view!=='menu'||DU)return;const q=lkBack(),e=$('#back'),s=q?mmss(BACK-(Date.now()-q.at)):'';if(e&&s){e.querySelector('b').textContent=s}else if(!!e!==!!s)draw();if(bkS&&!s&&!DU)toast('Час на повернення вийшов: перемога в суперника');bkS=s},500);
+function lkDrop(){bkS='';for(const m of stores())try{m.removeItem('torgd')}catch{}}
+function lkResume(hand){let q=null;try{q=hand?lkBack():lkRead(sessionStorage)}catch{}if(!q||!hand&&q.left)return false;lkDrop();if(LK)lkClose();if(q.R.dl)q.R.dl+=Date.now()-q.at;const r=linkRoom(q.d.link,q.d.me),d=q.d;DU={...d,nr:r,seen:Date.now(),ls:Date.now()+4000,last:null,far:AWAY};if(d.ready===d.round&&d.hs?.r===d.round)DU.res=d.in||[];
  G.pve=G.R?.mode==='duel'?null:G.R;G.R=R=q.R;R.wins=nm(R.wins,1,7);r.onPeers(()=>duTick());r.presence(meNet());r.presence(d.ready===d.round?{g:d.g||null,r:d.round,s:d.snap,h:R.hero,b:d.lb?.r===d.round?d.lb:null,pb:d.lb||null}:{g:d.g||null,r:d.ready,s:d.snap||null,h:R.hero,b:d.lb||null,pb:d.lb||null});view='run';sel=null;draw();toast('Дуель продовжується',1);return true}
 function lkBoot(){if(inClaude())return;if(lkResume())return;let s='';try{s=sessionStorage.getItem('torgk')||''}catch{}const c=lkClean(location.hash.slice(1));if(!c)return;if(s.slice(1)===c)return lkOpen(c,s[0]==='h');lkWant=c;hfor='link';view='heroes';draw()}
 addEventListener('hashchange',()=>{if(!inClaude()&&!DU&&!LK)lkBoot()});
