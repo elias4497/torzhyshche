@@ -51,7 +51,7 @@ const opB=()=>{const q=opP()?.presence;return q?.b?.r===DU.round?q.b:q?.pb?.r===
 // миттєво перераховуємо бій від початку вже з нею. Чекаємо лише тоді, коли його не чути довше за AHEAD кроків
 const AHEAD=120,opT=()=>{const o=opB();return o?nm(o.t,0,1e5):0},opI=()=>{const i=opB()?.i;return Array.isArray(i)?i.filter(q=>Array.isArray(q)&&Number.isInteger(q[0])):[]};
 function duInputs(S,h){const L=[];for(const[t,s,i]of DU.in)if(t===S.tick)L.push([B.me,s,i]);for(const q of h)if(q[0]===S.tick)L.push([1-B.me,q[1],q[2]]);L.sort((x,y)=>x[0]-y[0]);for(const[by,s,i]of L)act(S,by,s===-1?{h:1}:{s:s?1:0,i:nm(i,0,9)|0})}
-function duRewind(h,from){const N=B.mk(),goal=B.tick,ev=[],o=1-B.me;N.sm=N.P.map(T=>T.it.map(()=>0));N.dt=null;while(N.tick<goal&&!N.over){const t=N.tick;duInputs(N,h);const e=step(N);tally(N,e);if(t>=from)for(const x of e)if(x.k==='hero'&&x.p===o||x.k==='tap'&&h.some(q=>q[0]===t))ev.push(x)}
+function duRewind(h,from){const N=B.mk(),goal=B.tick,ev=[],o=1-B.me;N.sm=N.P.map(T=>T.it.map(()=>0));N.dt=null;N.log=[];while(N.tick<goal&&!N.over){const t=N.tick;duInputs(N,h);const e=step(N);tally(N,e);if(t>=from)for(const x of e)if(x.k==='hero'&&x.p===o||x.k==='tap'&&h.some(q=>q[0]===t))ev.push(x)}
  N.P.forEach((T,p)=>{const O=B.P[p];T.b=O.b;T.pic=O.pic;T.it.forEach((v,i)=>{v.el=O.it[i].el;v.cv=O.it[i].cv})});Object.assign(B,N);B.sum=B.sm[B.me];show(ev,1)}
 // нові дії суперника: чи є серед них такі, що мали статися раніше, ніж показано
 function duSync(){const h=opI(),t=opT();if(t!==B.ot){B.ot=t;B.oa=performance.now()}if(h.length>(B.on||0)){const l=h.slice(B.on||0).filter(q=>q[0]<B.tick);B.on=h.length;if(l.length)duRewind(h,Math.min(...l.map(q=>q[0])))}return h}

@@ -1,0 +1,23 @@
+// ===== ЖУРНАЛ ДУЕЛЕЙ: кожен бій із гравцем записується сам. Запису досить, щоб повторити бій крок у крок =====
+// Нічого особистого: лише столи, герої, натиски й випадковий номер пристрою
+const won=()=>(B.over==='win')===(B.me===0);
+const tally=(S,ev)=>{const D=S.dt||={psn:[{},{}],brn:[{},{}]},seen={};for(const e of ev){const s=e.src,own=s&&!s[2]&&S.sm[s[0]]?.[s[1]]!=null;
+ if(e.k==='addp'||e.k==='addb'){const d=D[e.k==='addp'?'psn':'brn'][e.p],k=own&&s[0]!==e.p?s[1]:'h';d[k]=(d[k]||0)+e.v}
+ else if((e.k==='psn'||e.k==='brn')&&!s){const z=e.k+e.p;if(seen[z])continue;seen[z]=1;const d=D[e.k][e.p],a=Object.values(d).reduce((x,y)=>x+y,0);if(a)for(const k in d)if(k!=='h')S.sm[1-e.p][k]+=e.v*d[k]/a}
+ else if(own&&/^(dmg|heal|sh)$/.test(e.k))S.sm[s[0]][s[1]]+=e.v}};
+const JT='torzhyshche/log',JMAX=40,jBuild=()=>document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1]||'';
+const jLoad=()=>{try{return JSON.parse(localStorage.getItem('torglog'))||[]}catch{return[]}},jSave=l=>{try{localStorage.setItem('torglog',JSON.stringify(l))}catch{}};
+// запис: d — номер дуелі (однаковий в обох), r — раунд, s — столи [перший, другий], sd — випадковість, a — натиски [крок, хто, чия річ (−1 здібність), яка], x — підсумок
+function jRec(){return{v:VER,b:jBuild(),d:hstr(DU.name).toString(36),r:DU.round,at:Date.now(),me:B.me,pid:G.pid,sc:B.me?[DU.his,DU.my]:[DU.my,DU.his],s:B.me?[DU.hs.s,DU.snap]:[DU.snap,DU.hs.s],sd:B.seed,a:B.log||[],x:[B.over==='win'?0:1,B.tick,Math.round(B.P[0].hp),Math.round(B.P[1].hp)]}}
+function jAdd(){try{if(!DU||!B.net||DU.local||DU.code)return;const q=jRec(),l=jLoad();l.push({k:`${q.d}-${q.r}-${q.me}`,n:0,s:JSON.stringify(q)});jSave(l.slice(-JMAX));setTimeout(jSend,1500)}catch(e){console.error(e)}}
+// надсилаємо, доки свій же запис не повернеться від сервера. Раз на добу поновлюємо всі, бо сервери можуть їх забути
+let jOn=null;function jSend(){if(jOn||self.claude?.use||!G?.pid)return;let day=0;try{day=+localStorage.getItem('torglogd')||0}catch{}const old=Date.now()-day>864e5,l=jLoad(),out=l.filter(q=>old||!q.n);if(!out.length)return;
+ const T=`${JT}/${G.pid}`,seen={},C=BROKERS.map((u,i)=>{let c;const done={};c=mqtt(u,T,(t,s)=>{if(s)(seen[t.split('/').pop()]||=new Set).add(i)},()=>{if(c?.up())for(const q of out)if(!done[q.k]){done[q.k]=1;c.pub(`${T}/${q.k}`,q.s)}});return c});
+ jOn=setTimeout(()=>{C.forEach(c=>c.end());jOn=null;const m=jLoad();for(const q of m)if(seen[q.k])q.n=seen[q.k].size;jSave(m);if(old&&m.some(q=>seen[q.k]))try{localStorage.setItem('torglogd',Date.now())}catch{}},12000)}
+// ----- повтор: той самий бій із запису. mods — зміни правил, напр. «cage.fx.dmg=5; h1.hp=150» -----
+function jMods(t){const o=[];for(const p of String(t||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean)){const m=p.match(/^(\w+)\.([\w.]+)\s*=\s*(-?[\d.]+)$/);if(!m)throw Error('Не розумію «'+p+'»');const h=HERO(m[1]);if(h&&m[2]!=='hp'||!h&&!Object.hasOwn(ITEMS,m[1]))throw Error('Немає «'+m[1]+'.'+m[2]+'»');o.push({h,id:m[1],p:m[2].split('.'),v:+m[3]})}return o}
+function jPlay(q,mods=[]){const back=[],hp={};try{for(const m of mods){if(m.h){hp[m.id]=m.v-m.h.hp;continue}let x=ITEMS[m.id];for(const k of m.p.slice(0,-1))x=x[k];const k=m.p.at(-1);if(typeof x?.[k]!=='number')throw Error('Немає «'+m.id+'.'+m.p.join('.')+'»');back.push([x,k,x[k]]);x[k]=m.v}
+ const[a,b]=q.s.map(z=>unsnap(JSON.parse(JSON.stringify(z))));if(!a||!b)return null;for(const z of[a,b])z.hp+=hp[z.hero]||0;
+ const S=battle(duelSide(a,b.fp,b.fb),duelSide(b,a.fp,a.fb),q.sd);S.sm=S.P.map(T=>T.it.map(()=>0));let i=0,g=0;while(!S.over&&g++<6000){for(;i<q.a.length&&q.a[i][0]<=S.tick;i++){const[,by,s,n]=q.a[i];act(S,by?1:0,s===-1?{h:1}:{s:s?1:0,i:nm(n,0,9)|0})}step(S);tally(S,S.ev)}
+ return S}finally{for(const[x,k,v]of back)x[k]=v}}
+const jSame=(q,S)=>!!S&&(S.over==='win'?0:1)===q.x[0]&&S.tick===q.x[1]&&Math.round(S.P[0].hp)===q.x[2]&&Math.round(S.P[1].hp)===q.x[3];

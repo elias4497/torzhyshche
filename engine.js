@@ -106,7 +106,9 @@ function noTap(S,by,a){const T=S.P[by],own=a.s===by,D=S.P[a.s],u=D?.it[a.i],H=T.
  if(I.r===0)return'Дрібничка в бою не діє';if(I.pas)return'Ця річ діє сама, душа їй не потрібна';if(u.done)return own?'Річ уже використана':'Ця річ уже погасла';if(!canAct(D,a.i))return own?'Річ зараз чекає, душа пропала б марно':'Ця річ зараз чекає';
  if(own){if((H==='h0'||H==='h1')&&tool)return'Цю річ нема чим підсилити';if((H==='h0'||H==='h1')&&u.nx>1||H==='h3'&&u.nb||H==='h2'&&u.np)return'Уже підсилено, зачекай на дію';if(H==='h5'&&u.c>=u.s.T-1)return'Річ уже готова діяти'}
  else{if(H==='h0'&&u.nx<1||H==='h2'&&u.hex)return'На цій речі вже є твоя дія';if(H==='h5'&&u.c<6)return'Ще нема чого відмотувати'}return''}
-function act(S,by,a){const T=S.P[by];if(S.over)return false;
+// кожен натиск, що спрацював, лишається в S.log: за ним бій можна повторити
+function act(S,by,a){const t=S.tick,r=act0(S,by,a);if(r)(S.log||=[]).push([t,by,a.h?-1:a.s,a.h?0:a.i]);return r}
+function act0(S,by,a){const T=S.P[by];if(S.over)return false;
  if(a.h){if(T.used||!T.hero)return false;T.used=true;const k=T.k,o=1-by,ev=S.ev;S.ev=S.pre||[];S.ev.push({k:'hero',p:by});const src=[by,0,1];({h0:()=>{T.it.forEach(u=>{if(!u.done&&!u.s.once)u.c+=2.5*TPS});const l=T.it.filter(spent).sort((a,b)=>ITEMS[b.x.id].w-ITEMS[a.x.id].w)[0];if(l)reload(S,by,T.it.indexOf(l),src)},h4:()=>shP(S,by,75+45*k),h3:()=>addSt(S,o,'brn',12+7*k),h2:()=>addSt(S,o,'psn',Math.floor(S.P[o].psn/2)+9+3*k),h1:()=>{hurt(S,o,30+23*k,'dmg',src);healP(S,by,30+23*k)},h5:()=>S.P[o].it.forEach(u=>u.slow=Math.max(u.slow,3*TPS))})[T.hero]();S.pre=S.ev;S.ev=ev;return true}
  // душі: торкнутися своєї речі (own) або ворожої. У кожного героя своя дія
  if(noTap(S,by,a))return false;const own=a.s===by,D=S.P[a.s],u=D.it[a.i],H=T.hero||'h5',k=T.k,z=T.sp,o=1-by;T.souls--;
