@@ -45,7 +45,7 @@ function duTick(){if(!DU||DU.end||DU.local||DU.code)return;duGap();lkKeep();cons
 setInterval(duTick,500);
 function ready(){if(DU?.local)return clFight();if(DU?.code)return cdReady();if(!DU||DU.ready===DU.round)return;DU.ready=DU.round;DU.snap=snap(R,R.wins);DU.nr.presence({r:DU.round,s:DU.snap,b:null,pb:DU.lb||null}).catch(()=>{});sel=null;draw();duTick()}
 function duelFight(raw){const mine=unsnap(JSON.parse(JSON.stringify(DU.snap))),his=unsnap(raw);if(!his)return forfeit('Стіл суперника пошкоджено');const a=duelSide(mine,his.fp,his.fb),b=duelSide(his,mine.fp,mine.fb);
- DU.hs={r:DU.round,s:raw};DU.in=DU.res||[];if(!DU.res)DU.hz=0;DU.res=null;DU.pt=-1;DU.stall=0;openFight(DU.host?a:b,DU.host?b:a,hstr(DU.name+':'+DU.round)|0,DU.host?0:1,{id:his.hero,n:HERO(his.hero).n,tr:{t:HERO(his.hero).p}},true)}
+ DU.hs={r:DU.round,s:raw};DU.in=DU.res||[];if(!DU.res)DU.hz=0;DU.res=null;DU.pt=-1;DU.stall=0;openFight(DU.host?a:b,DU.host?b:a,hstr(DU.name+':'+DU.round)|0,DU.host?0:1,{id:his.hero,n:opWho()||HERO(his.hero).n,tr:{t:HERO(his.hero).p}},true)}
 const opB=()=>{const q=opP()?.presence;return q?.b?.r===DU.round?q.b:q?.pb?.r===DU.round?q.pb:null};
 // Бій іде вперед, не чекаючи суперника: вважаємо, що він нічого не натиснув. Якщо його дія прийшла пізно,
 // миттєво перераховуємо бій від початку вже з нею. Чекаємо лише тоді, коли його не чути довше за AHEAD кроків

@@ -7,8 +7,17 @@ const tally=(S,ev)=>{const D=S.dt||={psn:[{},{}],brn:[{},{}]},seen={};for(const 
  else if(own&&/^(dmg|heal|sh)$/.test(e.k))S.sm[s[0]][s[1]]+=e.v}};
 const JT='torzhyshche/log',JMAX=40,jBuild=()=>document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1]||'';
 const jLoad=()=>{try{return JSON.parse(localStorage.getItem('torglog'))||[]}catch{return[]}},jSave=l=>{try{localStorage.setItem('torglog',JSON.stringify(l))}catch{}};
-// запис: d — номер дуелі (однаковий в обох), r — раунд, s — столи [перший, другий], sd — випадковість, a — натиски [крок, хто, чия річ (−1 здібність), яка], x — підсумок
-function jRec(){return{v:VER,b:jBuild(),d:hstr(DU.name).toString(36),r:DU.round,at:Date.now(),me:B.me,pid:G.pid,sc:B.me?[DU.his,DU.my]:[DU.my,DU.his],s:B.me?[DU.hs.s,DU.snap]:[DU.snap,DU.hs.s],sd:B.seed,a:B.log||[],x:[B.over==='win'?0:1,B.tick,Math.round(B.P[0].hp),Math.round(B.P[1].hp)]}}
+const jTwo=(a,b)=>B.me?[b,a]:[a,b];
+// запис: n та i — імена й номери гравців; d — номер дуелі (однаковий в обох), r — раунд, s — столи [перший, другий], sd — випадковість, a — натиски [крок, хто, чия річ (−1 здібність), яка], x — підсумок
+// ----- ім'я гравця: питаємо раз перед першою дуеллю, бачать суперник і журнал. Вікно поза сценою: воно не повертається разом із грою, тож зручне з клавіатурою -----
+const nick=s=>typeof s==='string'?s.replace(/[^\p{L}\p{N}'’ _.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14).trim():'',isPid=s=>typeof s==='string'&&/^[a-z0-9]{1,12}$/.test(s)?s:null;
+const meNet=()=>({n:nick(G.nick)||null,i:G.pid});
+function askName(ok){document.querySelector('#nm')?.remove();document.body.insertAdjacentHTML('beforeend',`<form id="nm"><div><h2>Як тебе звати?</h2><p>Ім’я побачать суперники й журнал дуелей. Можна прізвисько, прізвище краще не пиши.</p><input id="nmi" maxlength="14" placeholder="Ім’я" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ім’я гравця"><p id="nme"></p><div><button type="button" class="btn">Скасувати</button><button type="submit" class="btn go">Готово</button></div></div></form>`);
+ const f=document.querySelector('#nm'),i=f.querySelector('input');i.value=nick(G.nick);for(const e of['click','pointerdown','keydown'])f.addEventListener(e,x=>x.stopPropagation());f.querySelector('[type=button]').onclick=()=>f.remove();
+ f.onsubmit=e=>{e.preventDefault();const v=nick(i.value);if(v.length<2){f.querySelector('#nme').textContent='Потрібно хоча б дві літери';return}i.blur();G.nick=v;save();f.remove();Z.put();ok()};i.focus()}
+// хто навпроти: запам'ятовуємо, бо зв'язок може на мить зникнути
+const opWho=()=>{if(!DU||DU.local||DU.code)return'';const p=DU.nr.peers().find(p=>p.peer===DU.op)?.presence;if(p){DU.on=nick(p.n)||DU.on||'';DU.oi=isPid(p.i)||DU.oi||null}return DU.on||''};
+function jRec(){return{v:VER,b:jBuild(),d:hstr(DU.name).toString(36),r:DU.round,at:Date.now(),me:B.me,pid:G.pid,n:jTwo(nick(G.nick),opWho()),i:jTwo(G.pid,DU.oi||null),sc:B.me?[DU.his,DU.my]:[DU.my,DU.his],s:B.me?[DU.hs.s,DU.snap]:[DU.snap,DU.hs.s],sd:B.seed,a:B.log||[],x:[B.over==='win'?0:1,B.tick,Math.round(B.P[0].hp),Math.round(B.P[1].hp)]}}
 function jAdd(){try{if(!DU||!B.net||DU.local||DU.code)return;const q=jRec(),l=jLoad();l.push({k:`${q.d}-${q.r}-${q.me}`,n:0,s:JSON.stringify(q)});jSave(l.slice(-JMAX));setTimeout(jSend,1500)}catch(e){console.error(e)}}
 // надсилаємо, доки свій же запис не повернеться від сервера. Раз на добу поновлюємо всі, бо сервери можуть їх забути
 let jOn=null;function jSend(){if(jOn||self.claude?.use||!G?.pid)return;let day=0;try{day=+localStorage.getItem('torglogd')||0}catch{}const old=Date.now()-day>864e5,l=jLoad(),out=l.filter(q=>old||!q.n);if(!out.length)return;
