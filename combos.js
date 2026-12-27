@@ -1,7 +1,7 @@
 // ===== КОМБО: певні речі разом на столі дають бонус =====
 // any — скільки речей зі списку потрібно; pair — дві речі поруч (секретні, доки не відкриєш); stat — речі однієї стихії
 // f(u,T,A) міняє речі на початку бою: u — учасники, T — сторона, A — усі речі столу
-const mulS=(l,k,v)=>l.forEach(x=>{if(x.s[k])x.s[k]=Math.round(x.s[k]*v)}),fastS=(l,v)=>l.forEach(x=>x.s.T=Math.max(16,Math.round(x.s.T*(1-v)))),nbS=(u,A)=>A.filter((x,i)=>!u.includes(x)&&(u.includes(A[i-1])||u.includes(A[i+1]))),pow=(l,v)=>KEYS.forEach(k=>mulS(l,k,v)),is=(u,...id)=>u.filter(x=>id.includes(x.x.id));
+const mulS=(l,k,v)=>l.forEach(x=>{if(x.s[k])x.s[k]=Math.round(x.s[k]*v)}),fastS=(l,v)=>l.forEach(x=>x.s.T=Math.max(16,Math.round(x.s.T*(1-v)))),nbS=(u,A)=>A.filter((x,i)=>!u.includes(x)&&(u.includes(A[i-1])||u.includes(A[i+1]))),pow=(l,v)=>l.forEach(x=>{amp(x.s,v);KEYS.forEach(k=>x.s[k]=Math.round(x.s[k]))}),is=(u,...id)=>u.filter(x=>id.includes(x.x.id));
 const COMBOS=[
 {id:'blades',g:'Рій',n:'Рій лез',any:3,of:['knife','nails','stake','femur','dice','jaw','bones','dart'],t:'ці речі б’ють на 35% частіше',f:u=>fastS(u,.35)},
 {id:'nest',g:'Рій',n:'Осине гніздо',any:3,of:['fang','snake','shroom','ring','leeches','syringe','dart'],t:'кожна дія однієї дає іншим пів секунди заряду',f:u=>u.forEach(x=>x.s.gang=1)},
@@ -38,8 +38,8 @@ const COMBOS=[
 {id:'cup',n:'Отруєна чаша',pair:[['chalice'],['snake','fang']],t:'чаша ще й накладає 8 отрути',f:u=>is(u,'chalice').forEach(x=>x.s.psn+=8)},
 {id:'reflect',n:'Відбиття',pair:[['shield','helm'],['mirror']],t:'ворог отримує 12 шкоди за кожен удар по тобі',f:u=>is(u,'mirror').forEach(x=>x.s.thorns+=12)},
 {id:'field',n:'Мінне поле',pair:[['mine'],['trap','bomb']],t:'міна вибухає на 40% сильніше',f:u=>mulS(is(u,'mine'),'dmg',1.4)},
-{id:'show',n:'Велике видовище',pair:[['rocket'],['coal','bellows']],t:'Феєрверк вибухає вдвічі сильніше',f:u=>is(u,'rocket').forEach(x=>x.s.qm=2)},
-{id:'wed',n:'Жаб’яче весілля',pair:[['frog'],['cauldron','ring']],t:'Жаба розводить отруту вдвічі швидше',f:u=>is(u,'frog').forEach(x=>x.s.qm=2)},
+{id:'show',n:'Велике видовище',pair:[['rocket'],['coal','bellows']],t:'Феєрверк вибухає вдвічі сильніше',f:u=>is(u,'rocket').forEach(x=>x.s.qm=(x.s.qm||1)*2)},
+{id:'wed',n:'Жаб’яче весілля',pair:[['frog'],['cauldron','ring']],t:'Жаба розводить отруту вдвічі швидше',f:u=>is(u,'frog').forEach(x=>x.s.qm=(x.s.qm||1)*2)},
 {id:'pact',n:'Кривава угода',pair:[['bblade'],['coffin','crystal']],t:'Клинок більше не бере плати кров’ю',f:u=>is(u,'bblade').forEach(x=>x.s.free=1)},
 {id:'works',n:'Механізм',pair:[['gear'],['pend','sundial']],t:'обидві речі на 25% швидші',f:u=>fastS(u,.25)},
 {id:'will',n:'Залізна воля',pair:[['thornc','gaunt'],['mirror','gargoyle']],t:'на початку бою два удари ворога не завдають шкоди',f:(u,T)=>T.parry+=2},
@@ -51,7 +51,7 @@ const COMBOS=[
 {id:'smithy',n:'Ковальня',pair:[['forge'],['coal','bellows']],t:'Горн діє на 35% частіше',f:u=>fastS(is(u,'forge'),.35)},
 {id:'circle',n:'Відьмине коло',pair:[['sabbat'],['hexl','doll','skull']],t:'Шабаш діє на 30% частіше',f:u=>fastS(is(u,'sabbat'),.3)},
 {id:'noon',n:'Опівніч',pair:[['bigben'],['bell','pend']],t:'Баштовий годинник діє на 25% частіше',f:u=>fastS(is(u,'bigben'),.25)},
-{id:'bristle',n:'Сталева щетина',pair:[['hedge'],['rivet','mail']],t:'Їжак б’є в півтора раза сильніше',f:u=>is(u,'hedge').forEach(x=>x.s.qm=1.5)},
+{id:'bristle',n:'Сталева щетина',pair:[['hedge'],['rivet','mail']],t:'Їжак б’є в півтора раза сильніше',f:u=>is(u,'hedge').forEach(x=>x.s.qm=(x.s.qm||1)*1.5)},
 {id:'goodboy',n:'Вірний пес',pair:[['hound'],['bones','femur']],t:'Пес кидається вже після 2 дій',f:u=>is(u,'hound').forEach(x=>x.s.pk=2)},
 {id:'night',n:'Повелитель ночі',pair:[['cloak'],['gazeh','bat']],t:'Плащ дає вдвічі більше щита',f:u=>mulS(is(u,'cloak'),'sh',2)}];
 // герой: яким комбо потрібно на 1 річ менше
