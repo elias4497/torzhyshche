@@ -161,9 +161,9 @@ function enter(R,id){const o=R.visit[id];if(!o){if(R.left<1)return false;R.left-
  if(!o)R.fresh=true;
  if(id==='fight'){R.fd=true;R.side=true;R.foes=[R.lf];R.st='foe';return true}
  R.node=id;R.st='in';if(o){R.goods=o.goods;R.rolls=o.rolls;R.opts=o.opts;R.done=o.done;return true}
- R.done=null;R.rolls=0;R.opts=null;const s=SHOPS.find(x=>x.id===id),t=STALLS.find(x=>x.id===id),v=EVENTS.find(x=>x.id===id);R.goods=s?stock(s,R):t?stall(t,R):[];if(v)R.opts=shuf(v.o.filter(k=>late(R,k))).slice(0,3);keep(R);return true}
+ R.done=null;R.rolls=0;R.opts=null;const s=SHOPS.find(x=>x.id===id),t=STALLS.find(x=>x.id===id),v=EVENTS.find(x=>x.id===id);R.goods=R.tg?.[id]?R.tg[id].map(a=>mk(...a)):s?stock(s,R):t?stall(t,R):[];if(v)R.opts=shuf(v.o.filter(k=>late(R,k))).slice(0,3);keep(R);return true}
 // після нового місця випадають нові варіанти
-function moved(R){if(R.fresh){R.fresh=false;R.nodes=offer(R)}}
+function moved(R){if(R.fresh){R.fresh=false;R.nodes=R.tn?R.tn.shift()||[]:offer(R)}}
 // чужа річ потрапляє на прилавок рідко: з шансом c одна з речей стає річчю іншого героя
 const sneak=(l,R,c)=>{if(Math.random()<c&&l.length){const a=alienOf(R.hero).filter(i=>ITEMS[i].w<=2);l[l.length-1]=rnd(a)}return l};
 function stall(t,R){const D=R.deck,price=(x,m)=>{x.pr=Math.max(1,Math.round(buyP(x)*m));return x},tier=()=>Math.random()<(R.wins-1)*.07?2:1,by=(f,n)=>{const a=shuf(D.filter(f)),b=shuf(poolOf(R.hero).filter(i=>f(i)&&ITEMS[i].r<3&&!a.includes(i)));return a.concat(b).slice(0,n)};
