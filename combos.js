@@ -22,7 +22,7 @@ const COMBOS=[
 {id:'arsenal',g:'Стихія',n:'Арсенал',any:4,stat:'dmg',t:'уся твоя зброя на 15% сильніша',f:(u,T,A)=>mulS(A,'dmg',1.15)},
 {id:'boom',n:'Пороховий льох',pair:[['candle','torch'],['barrel']],t:'діжка вибухає на третину раніше',f:u=>fastS(is(u,'barrel'),.34)},
 {id:'hunter',n:'Мисливець на вампірів',pair:[['stake'],['coffin','bat']],t:'кілок б’є вдвічі сильніше',f:u=>mulS(is(u,'stake'),'dmg',2)},
-{id:'gaze',n:'Нескінченний погляд',pair:[['mirror'],['eyejar','feather','mask']],t:'обидві речі мають +40% шанс подвійної дії',f:u=>u.forEach(x=>x.s.crit+=.4)},
+{id:'gaze',n:'Нескінченний погляд',pair:[['mirror'],['eyejar','feather','mask']],t:'ці речі мають +40% шанс подвійної дії',f:u=>u.forEach(x=>x.s.crit+=.4)},
 {id:'charge',n:'Подвійний заряд',pair:[['cannon'],['bomb']],t:'гармата заряджається на 25% швидше',f:u=>fastS(is(u,'cannon'),.25)},
 {id:'brew',n:'Відьомське вариво',pair:[['cauldron'],['shroom','herbs']],t:'казан удвічі отруйніший',f:u=>mulS(is(u,'cauldron'),'psn',2)},
 {id:'voodoo',n:'Голки вуду',pair:[['doll'],['nails','syringe','stake']],t:'шипи ляльки втричі гостріші',f:u=>is(u,'doll').forEach(x=>x.s.thorns*=3)},
@@ -33,7 +33,7 @@ const COMBOS=[
 {id:'rebirth',n:'Відродження',pair:[['phoenix'],['vial','heart']],t:'раз за бій, коли мав би загинути, оживаєш із 15% здоров’я',f:(u,T)=>T.revive=1},
 {id:'axeman',n:'Кат і в’язень',pair:[['axe','cleaver'],['chain']],t:'річ ката ще й уповільнює всі речі ворога на 2 с',f:u=>is(u,'axe','cleaver').forEach(x=>x.s.slowAll+=2)},
 {id:'breath',n:'Подих дракона',pair:[['dragon','claw'],['torch','ember']],t:'драконяча річ діє на 35% частіше',f:u=>fastS(is(u,'dragon','claw'),.35)},
-{id:'loop',n:'Петля часу',pair:[['glass'],['compass','bell']],t:'обидві речі діють на 40% частіше',f:u=>fastS(u,.4)},
+{id:'loop',n:'Петля часу',pair:[['glass'],['compass','bell']],t:'ці речі діють на 40% частіше',f:u=>fastS(u,.4)},
 {id:'crow',n:'Голодний ворон',pair:[['cage'],['femur','leeches']],t:'ворон робить на 2 удари більше',f:u=>is(u,'cage').forEach(x=>x.s.multi+=2)},
 {id:'cup',n:'Отруєна чаша',pair:[['chalice'],['snake','fang']],t:'чаша ще й накладає 8 отрути',f:u=>is(u,'chalice').forEach(x=>x.s.psn+=8)},
 {id:'reflect',n:'Відбиття',pair:[['shield','helm'],['mirror']],t:'ворог отримує 12 шкоди за кожен удар по тобі',f:u=>is(u,'mirror').forEach(x=>x.s.thorns+=12)},
@@ -41,7 +41,7 @@ const COMBOS=[
 {id:'show',n:'Велике видовище',pair:[['rocket'],['coal','bellows']],t:'Феєрверк вибухає вдвічі сильніше',f:u=>is(u,'rocket').forEach(x=>x.s.qm=(x.s.qm||1)*2)},
 {id:'wed',n:'Жаб’яче весілля',pair:[['frog'],['cauldron','ring']],t:'Жаба розводить отруту вдвічі швидше',f:u=>is(u,'frog').forEach(x=>x.s.qm=(x.s.qm||1)*2)},
 {id:'pact',n:'Кривава угода',pair:[['bblade'],['coffin','crystal']],t:'Клинок більше не бере плати кров’ю',f:u=>is(u,'bblade').forEach(x=>x.s.free=1)},
-{id:'works',n:'Механізм',pair:[['gear'],['pend','sundial']],t:'обидві речі на 25% швидші',f:u=>fastS(u,.25)},
+{id:'works',n:'Механізм',pair:[['gear'],['pend','sundial']],t:'ці речі на 25% швидші',f:u=>fastS(u,.25)},
 {id:'will',n:'Залізна воля',pair:[['thornc','gaunt'],['mirror','gargoyle']],t:'на початку бою два удари ворога не завдають шкоди',f:(u,T)=>T.parry+=2},
 {id:'confess',n:'Кривава сповідь',pair:[['rosary'],['knife','sword']],t:'зброя лікує тебе на всю завдану шкоду',f:u=>is(u,'knife','sword').forEach(x=>x.s.leech+=1)},
 {id:'venomed',n:'Отруєне лезо',pair:[['dart'],['knife','sword','dsword']],t:'зброя ще й отруює: +3 отрути',f:u=>is(u,'knife','sword','dsword').forEach(x=>x.s.psn+=3)},
@@ -57,8 +57,8 @@ const COMBOS=[
 // герой: яким комбо потрібно на 1 річ менше
 const HCOMBO={h0:['hoard'],h4:['wall','arsenal'],h3:['blaze','lights'],h2:['plague','nest'],h1:['blood'],h5:[]};
 const HCT={h0:'«Скарб мерця»: на 1 річ менше',h4:'«Стіна» й «Арсенал»: на 1 річ менше',h3:'«Пожежа» й «Сотня вогників»: на 1 річ менше',h2:'«Чума» й «Осине гніздо»: на 1 річ менше',h1:'«Жива кров»: на 1 річ менше',h5:'бонуси першої й останньої речі в півтора раза більші'};
-// що активне на столі: idx — номери речей-учасників
-function comboState(l,hero){const out=[];for(const c of COMBOS){let idx=[],need=c.any||2;if(c.pair){for(let i=0;i<l.length-1&&!idx.length;i++){const a=l[i].id,b=l[i+1].id,[x,y]=c.pair;if(x.includes(a)&&y.includes(b)||x.includes(b)&&y.includes(a))idx=[i,i+1]}if(idx.length)out.push({c,idx,need,on:true});continue}
+// що активне на столі: idx — номери речей-учасників. Парне комбо діє на всіх підхожих сусідів, кожну річ підсилює один раз
+function comboState(l,hero){const out=[];for(const c of COMBOS){let idx=[],need=c.any||2;if(c.pair){for(let i=0;i<l.length-1;i++){const a=l[i].id,b=l[i+1].id,[x,y]=c.pair;if(x.includes(a)&&y.includes(b)||x.includes(b)&&y.includes(a))for(const j of[i,i+1])if(!idx.includes(j))idx.push(j)}if(idx.length)out.push({c,idx,need,on:true});continue}
  if(hero&&HCOMBO[hero]?.includes(c.id))need--;const seen=new Set;l.forEach((x,i)=>{if(c.stat?(ITEMS[x.id].fx?.[c.stat]||x.en.some(e=>ENCH[e].k===c.stat)):c.of.includes(x.id)&&!seen.has(x.id)){idx.push(i);seen.add(x.id)}});if(idx.length)out.push({c,idx,need,on:idx.length>=need})}return out}
 const comboGold=l=>comboState(l,G?.R?.hero).reduce((a,q)=>a+(q.on&&q.c.gold||0),0);
 // ===== ГОТОВІ КОЛОДИ: набори довкола одного комбо з карт, які вже є. Нові карти й комбо потрапляють сюди самі =====
