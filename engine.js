@@ -2,19 +2,19 @@
 const KEYS=['dmg','sh','heal','psn','brn'],rnd=a=>a[Math.random()*a.length|0],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let G=null;
 const mk=(id,t=1)=>({id,t,en:[],plus:{},u:Math.random().toString(36).slice(2,8),...(id==='pouch'?{worth:3,cnt:1}:{})});
-const wid=l=>l.reduce((s,x)=>s+ITEMS[x.id].w,0),cap=x=>ITEMS[x.id].r===0?0:x.t+(x.slots||0),all=R=>[...R.table,...R.stash];
+const wid=l=>l.reduce((s,x)=>s+ITEMS[x.id].w,0),cap=x=>ITEMS[x.id].r===0||ITEMS[x.id].brew?0:x.t+(x.slots||0),all=R=>[...R.table,...R.stash];
 const master=id=>{const c=G?.own?.[id]||0;return COPIES.filter(x=>c>=x).length};
 const myC=()=>G?.R?{rel:G.R.rel,curse:G.R.curse,hero:G.R.hero}:null,has=n=>!!G?.R?.rel.includes(n),cur=k=>G?.R?.curse[k]||0;
 const buyP=x=>ITEMS[x.id].pr?ITEMS[x.id].pr*2**(x.t-1):(CFG.price[ITEMS[x.id].w]+[0,0,1,1,2,2][ITEMS[x.id].r])*2**(x.t-1),baseV=x=>x.paid??buyP(x),
 // продаж: половина заплаченого, округлюємо вгору. Тому самому торговцю, поки не пішов, — повна ціна
 sellP=x=>x.id==='pouch'?x.worth:ITEMS[x.id].sale?0:x.from&&G?.R?.st==='in'&&x.from===G.R.node?x.paid:Math.max(1,Math.ceil(baseV(x)/2)),
 svl=x=>Math.round(ITEMS[x.id].sv*[0,1,2.2,4.8,10.5][x.t]),rootHp=R=>R.table.reduce((a,x)=>a+(ITEMS[x.id].up?Math.round(6*[0,1,2.2,4.8,10.5][x.t]):0),0);
-// продаж дрібнички: бонус першій відповідній речі на столі. Повертає текст або null, якщо нема на що
-const saleT=(x,R)=>{const k=ITEMS[x.id].sale;return k==='hp'||k==='clean'?null:[...R.table,...R.stash].find(y=>ITEMS[y.id].fx?.[k]||y.en.some(e=>ENCH[e].k===k))};
-function doSale(x,R){const k=ITEMS[x.id].sale,v=svl(x);if(k==='hp'){R.hp+=v;return`+${v} здоров’я до кінця забігу`}if(k==='clean'){const l=Object.keys(R.curse).filter(c=>R.curse[c]>0);if(!l.length)return null;for(let i=0;i<x.t&&l.length;i++){const c=l[Math.random()*l.length|0];R.curse[c]--;if(!R.curse[c])l.splice(l.indexOf(c),1)}return'Прокляття спало'}const y=saleT(x,R);if(!y)return null;y.plus[k]=(y.plus[k]||0)+v;return`${ITEMS[y.id].n}: +${v} ${UN[k]} назавжди`}
-const saleB=(x,R)=>{const k=ITEMS[x.id].sale,v=svl(x);return k==='hp'?`+${v} здоров’я`:k==='clean'?'зняти прокляття':`+${v} ${UN[k]}`};
+// продаж дрібнички: бонус випадковій підхожій речі на столі. Зайве гравець ховає в торбу. Повертає текст або null, якщо нема на що
+const saleL=(x,R)=>{const k=ITEMS[x.id].sale;return!UN[k]?[]:R.table.filter(y=>ITEMS[y.id].fx?.[k==='crit'?'dmg':k]||y.en.some(e=>ENCH[e].k===k))};
+function doSale(x,R){const k=ITEMS[x.id].sale,v=svl(x);if(k==='hp'){R.hp+=v;return`+${v} здоров’я до кінця забігу`}if(k==='clean'){const l=Object.keys(R.curse).filter(c=>R.curse[c]>0);if(!l.length)return null;for(let i=0;i<x.t&&l.length;i++){const c=l[Math.random()*l.length|0];R.curse[c]--;if(!R.curse[c])l.splice(l.indexOf(c),1)}return'Прокляття спало'}const y=rnd(saleL(x,R));if(!y)return null;doSale.y=y;y.plus[k]=(y.plus[k]||0)+(k==='crit'?v/100:v);return`${ITEMS[y.id].n}: +${v}${k==='crit'?'% шансу подвійної дії':' '+UN[k]} назавжди`}
+const saleB=(x,R)=>{const k=ITEMS[x.id].sale,v=svl(x);return k==='hp'?`+${v} здоров’я`:k==='clean'?'зняти прокляття':`+${v}${k==='crit'?'% шансу подвійної дії':' '+UN[k]}`};
 const enScale=x=>ITEMS[x.id].w*(1+(x.t-1)*.5),enVal=(e,x)=>Math.round(ENCH[e].v*enScale(x));
-const UN={dmg:'шкоди',psn:'отрути',brn:'вогню',sh:'щита',heal:'лікування',thorns:'шипів',grow:'до приросту шкоди'};
+const UN={dmg:'шкоди',psn:'отрути',brn:'вогню',sh:'щита',heal:'лікування',thorns:'шипів',grow:'до приросту шкоди',crit:'% шансу подвійної дії'};
 const enText=(e,x)=>ENCH[e].k?`+${enVal(e,x)} ${UN[ENCH[e].k]}`:ENCH[e].t;
 const FL=['charge','haste','slow','slowAll','echo','bcSlow','thorns','grow','gold','out','per','edge'],ON=['low','reload','reloadAll','reNb','start','rage','fireAg','third','once','breaker','cleanse','exec','rnd'];
 // «Тріщина» слабить кожен щит: від речей, героя, реліквій і комбо
@@ -59,7 +59,7 @@ function battle(A,B,seed){const side=(a,en)=>{const sc=a.ds||1,hx=(1-Math.min(.5
  const tune=(T,l)=>{const A=T.it,n=A.length;if(!n)return;const r=n=>!!T.C&&T.C.rel.includes(n),f=T.hero==='h5'?1.5:1;if(n>2){pow([A[0]],1+.15*f);fastS([A[n-1]],.15*f);if(n%2)A[n>>1].s.crit+=.15}if(r(24))pow(n>1?[A[0],A[n-1]]:A,1.3);const on=comboState(l,T.hero).filter(q=>q.on);for(const q of on)q.c.f(q.idx.map(i=>A[i]),T,A);if(r(25)&&on.length)pow(A,1+.07*on.length);T.cb=on.map(q=>q.c.id)};
  const S={P:[side(A,B),side(B,A)],tick:0,over:null,ev:[],seed:seed|0};
  tune(S.P[0],A.table);tune(S.P[1],B.table);
- for(const p of[0,1]){const T=S.P[p],o=S.P[1-p];T.it.forEach((u,i)=>{for(const v of[T.it[i-1],T.it[i+1]])if(v){if(v.s.nbCrit)u.s.crit+=v.s.nbCrit*(1+(v.x.t-1)*.3);if(v.s.edge&&u.s.dmg)u.s.dmg+=v.s.edge}});T.th+=T.it.reduce((a,u)=>a+u.s.thorns,0);for(const u of T.it){const q=ITEMS[u.x.id].q;if(q?.oath)T.oath+=oathV(q.oath,u.x.t),T.oN=(T.oN||0)+1;if(q?.cinder)T.cind+=cind(q.cinder,u.x.t)}T.small=T.it.filter(u=>ITEMS[u.x.id].w===1).length}return S}
+ for(const p of[0,1]){const T=S.P[p],o=S.P[1-p];T.it.forEach((u,i)=>{for(const v of[T.it[i-1],T.it[i+1]])if(v){if(v.s.nbCrit)u.s.crit+=v.s.nbCrit*(1+(v.x.t-1)*.3);if(v.s.edge&&u.s.dmg)u.s.dmg+=v.s.edge}});T.th+=T.it.reduce((a,u)=>a+u.s.thorns,0);for(const u of T.it){const q=ITEMS[u.x.id].q;if(q?.oath)T.oath+=oathV(q.oath,u.x.t),T.oN=(T.oN||0)+1;if(q?.cape)T.cape=q.cape;if(q?.cinder)T.cind+=cind(q.cinder,u.x.t)}T.small=T.it.filter(u=>ITEMS[u.x.id].w===1).length}return S}
 // спрацювала реліквія: лише для показу
 const relE=(S,p,i)=>S.ev.push({k:'rel',p,i});
 function hurt(S,p,v,kind,src,br){const T=S.P[p];if(v<=0||S.over)return 0;if(kind==='dmg'&&T.parry>0){T.parry--;S.ev.push({k:'parry',p});return 0}if(kind==='dmg'&&T.refl>0&&src){const b=Math.round(v*T.reflV);v-=b;S.P[1-p].hp-=b;S.ev.push({k:'thorn',p:1-p,v:b})}let h=v;const hp0=Math.max(0,T.hp);if(kind==='dmg'&&br!==2){const b=Math.min(T.sh,br?h*2:h);T.sh-=b;h-=br?b/2:b}T.hp-=h;S.ev.push({k:kind,p,v:Math.round(v),src,blk:h<=0});
@@ -70,7 +70,7 @@ function slow(S,p,sec,src,i){const l=S.P[p].it;if(!l.length)return;i=i??Math.flo
 function addSt(S,o,k,v,src){v=Math.round(v);if(k==='brn'&&src&&src[0]!==o&&!src[2]&&v>0&&S.P[1-o].cind)shP(S,1-o,S.P[1-o].cind,[1-o,S.P[1-o].it.findIndex(u=>u.x.id==='ashcl')]);S.P[o][k]+=v;S.ev.push({k:k==='psn'?'addp':'addb',p:o,v,src})}
 // одноразові речі: spent — використана й чекає перезарядки
 const spent=u=>u&&u.done&&u.s.once,feed=(u,v)=>spent(v)&&fits(u.x.id,v.x.id);
-function reload(S,p,i,src){const u=S.P[p].it[i];u.done=false;u.c=0;S.ev.push({k:'reload',p,i,src})}
+function reload(S,p,i,src){const u=S.P[p].it[i];u.done=false;u.ch=1;u.c=0;S.ev.push({k:'reload',p,i,src})}
 const canAct=(T,i)=>{const u=T.it[i],s=u.s;if(ITEMS[u.x.id].r===0||ITEMS[u.x.id].pas)return false;if(s.low&&T.hp>T.max*.7)return false;if(ITEMS[u.x.id].q?.amb)return T.ag;if(s.reload)return feed(u,T.it[i-1])||feed(u,T.it[i+1]);if(s.reloadAll)return T.it.some(spent);return true};
 // особливі ефекти нових карт
 function special(S,p,i,u,q,U,src,d,bm=1){const T=S.P[p],o=1-p,O=S.P[o],{L,M,z}=U;
@@ -78,7 +78,7 @@ function special(S,p,i,u,q,U,src,d,bm=1){const T=S.P[p],o=1-p,O=S.P[o],{L,M,z}=U
  if(q.shPer&&T.used1)shP(S,p,Math.round(q.shPer*M*T.used1),src);if(q.bash&&T.sh>0)hurt(S,o,Math.round(T.sh*q.bash*L*z),'dmg',src);if(q.parry)T.parry=Math.min(4,T.parry+(u.x.t>2?2:1)*(bm>=2?2:1));if(q.thUp)T.th+=Math.round(q.thUp*M);
  if(q.fan&&O.brn>0)addSt(S,o,'brn',Math.max(1,O.brn*q.fan*L*z),src);if(q.brnHit&&O.brn>0)hurt(S,o,Math.round(O.brn*q.brnHit*L*z),'dmg',src);if(q.deton&&O.brn>0)hurt(S,o,Math.round(O.brn*q.deton*L*z),'brn',src);
  if(q.weak)O.weak=Math.max(O.weak,Math.round(q.weak*L*bm*TPS));if(q.psnUp)addSt(S,o,'psn',Math.max(2,O.psn*q.psnUp*L*z),src);if(q.wound)O.wound=Math.max(O.wound,Math.round(q.wound*L*bm*TPS));
- if(q.pay&&!u.s.free){const v=Math.min(q.pay,Math.ceil(T.hp)-1);if(v>0){T.hp-=v;S.ev.push({k:'pay',p,v})}}
+ if(q.pay&&!u.s.free){const v=Math.min(q.pay,T.cape||99,Math.ceil(T.hp)-1);if(v>0){T.hp-=v;S.ev.push({k:'pay',p,v})}}
  if(q.freeze){const l=O.it.map((v,j)=>j).filter(j=>!O.it[j].done);if(l.length){const j=l[Math.floor(hsh(S.tick*41+i*13+S.seed)*l.length)];O.it[j].frz=Math.max(O.it[j].frz,Math.round(q.freeze*L*bm*TPS));S.ev.push({k:'freeze',p:o,i:j,src})}}
  if(q.accel&&d===0&&u.ac<6){u.ac++;u.s.T=Math.max(16,Math.round(u.s.T*(1-q.accel)))}
  if(q.brnHeal&&O.brn>0)healP(S,p,O.brn*q.brnHeal*L*z,src);if(q.quill&&T.th>0)hurt(S,o,Math.round(T.th*q.quill*L*z),'dmg',src);if(q.throng){hurt(S,o,Math.round(q.throng*M*T.it.length*(1+T.oath)),'dmg',src);if(d===0)for(const j of[i-1,i+1]){const v=T.it[j];if(v)v.c=Math.max(0,v.c-TPS)}}
@@ -88,22 +88,22 @@ function special(S,p,i,u,q,U,src,d,bm=1){const T=S.P[p],o=1-p,O=S.P[o],{L,M,z}=U
  if(q.reflect){T.refl=TPS;T.reflV=Math.min(.75,refV(q.reflect,u.x.t)*z)}if(q.daze){let b=-1,w=0;O.it.forEach((v,j)=>{if(v.done||ITEMS[v.x.id].pas)return;const a=v.c/v.s.T;if(a>w){w=a;b=j}});if(b>=0){O.it[b].c=Math.max(0,O.it[b].c-Math.round(O.it[b].s.T*dazeV(q.daze,u.x.t)*z));S.ev.push({k:'tap',p:o,i:b,t:'Гіпноз'})}}
  if(q.spoil)addSt(S,p,'psn',q.spoil,src);if(q.kindle&&d===0)u.s.brn+=Math.max(1,Math.round(q.kindle*MULT[u.x.t]));if(q.salt)O.salt=Math.max(O.salt,Math.round(q.salt*L*bm*TPS));
  if(q.last&&d===0){const v=T.it[T.lastI];if(v&&!(v.s.once&&u.cp)){if(v.s.once)u.cp=true;fire(S,p,T.lastI,1,i,bm)}}}
-function fire(S,p,i,d=0,as=i,mul=1){const T=S.P[p],u=T.it[i],s=u.s,src=[p,as],o=1-p;let m=1,cm=1;if(d===0){u.n++;if(s.once||s.reloadAll)u.done=true;if(s.first2&&u.n===1)m*=1.6;if(s.gang)T.it.forEach(v=>{if(v!==u&&v.s.gang)v.c+=10});if(s.third&&u.n%3===0)cm*=2;if(s.crit&&hsh(S.tick*37+i*311+p*7919+S.seed)<s.crit)cm*=2;m*=cm}if(u.rage)m*=2;m*=mul;const bm=d===0?u.nx*cm:mul;if(d===0){m*=u.nx;u.nx=1;if(!s.copy&&!ITEMS[u.x.id].q?.last)T.lastI=i}if(d===0&&ITEMS[u.x.id].w===1)T.it.forEach((v,j)=>{const k=ITEMS[v.x.id].q?.pack;if(k&&(v.pk=(v.pk||0)+1)>=(v.s.pk||k)){v.pk=0;fire(S,p,j)}});const Q=ITEMS[u.x.id].q,U=Q&&{L:1+(u.x.t-1)*.5,M:(s.once?MULT1:MULT)[u.x.t]*(s.qm||1)*m,z:(s.qm||1)*m};S.ev.push({k:'fire',p,i:as,big:m>1});
+function fire(S,p,i,d=0,as=i,mul=1){const T=S.P[p],u=T.it[i],s=u.s,src=[p,as],o=1-p;let m=1,cm=1;if(d===0){u.n++;if(s.once){u.ch=(u.ch??USES(u.x))-1;if(u.ch<1)u.done=true}else if(s.reloadAll)u.done=true;if(s.first2&&u.n===1)m*=1.6;if(s.gang)T.it.forEach(v=>{if(v!==u&&v.s.gang)v.c+=10});if(s.third&&u.n%3===0)cm*=2;if(s.crit&&hsh(S.tick*37+i*311+p*7919+S.seed)<s.crit)cm*=2;m*=cm}if(u.rage)m*=2;m*=mul;const bm=d===0?u.nx*cm:mul;if(d===0){m*=u.nx;u.nx=1;if(!s.copy&&!ITEMS[u.x.id].q?.last)T.lastI=i}if(d===0&&ITEMS[u.x.id].w===1)T.it.forEach((v,j)=>{const k=ITEMS[v.x.id].q?.pack;if(k&&(v.pk=(v.pk||0)+1)>=(v.s.pk||k)){v.pk=0;fire(S,p,j)}});const Q=ITEMS[u.x.id].q,U=Q&&{L:1+(u.x.t-1)*.5,M:(s.once?MULT1:MULT)[u.x.t]*(s.qm||1)*m,z:(s.qm||1)*m};S.ev.push({k:'fire',p,i:as,big:m>1});
  if(s.dmg){let v=(s.dmg+u.g+s.per*T.used1+(Q?.horde?Q.horde*MULT[u.x.t]*T.small:0))*m*(1+T.oath);if(Q?.thirst)v*=2-Math.max(0,T.hp)/T.max;if(T.weak>0)v*=.75;if(s.rnd)v*=.3+1.9*hsh(S.tick*53+i*17+S.seed);if(s.exec&&S.P[o].hp<S.P[o].max*.35)v*=3;v=Math.round(v);let got=0;for(let q=0;q<s.multi;q++)got+=hurt(S,o,v,'dmg',src,s.pierce?2:s.breaker);const l=s.leech+T.leech;if(l&&got>0)healP(S,p,got*l,src);u.g+=s.grow}
- if(s.sh)shP(S,p,s.sh*m,src,1);if(s.heal)healP(S,p,s.heal*m,src);if(s.cleanse){T.psn=s.clean2?0:Math.floor(T.psn/2);T.brn=s.clean2?0:Math.floor(T.brn/2)}if(s.psn)addSt(S,o,'psn',s.psn*m,src);if(s.brn)addSt(S,o,'brn',s.brn*m,src);
+ if(s.sh)shP(S,p,s.sh*m,src,1);if(s.heal)healP(S,p,s.heal*m,src);if(s.cleanse&&!(ITEMS[u.x.id].uses&&u.cln)){u.cln=1;T.psn=s.clean2?0:Math.floor(T.psn/2);T.brn=s.clean2?0:Math.floor(T.brn/2)}if(s.psn)addSt(S,o,'psn',s.psn*m,src);if(s.brn)addSt(S,o,'brn',s.brn*m,src);
  if(Q)special(S,p,i,u,Q,U,src,d,bm);if(d===0){if(u.nb){addSt(S,o,'brn',u.nb,src);u.nb=0}if(u.np){addSt(S,o,'psn',u.np,src);u.np=0}if(u.hex){addSt(S,p,'psn',u.hex,src);u.hex=0}}
  if(s.slow)slow(S,o,s.slow*bm,src);if(s.slowAll)S.P[o].it.forEach((_,j)=>slow(S,o,s.slowAll*bm,src,j));
  for(const j of[as-1,as+1]){const v=T.it[j];if(!v)continue;if(s.charge){v.c+=Math.round(s.charge*bm*TPS);S.ev.push({k:'charge',p,i:j,src})}if(s.haste){v.haste=Math.max(v.haste,Math.round(s.haste*bm*TPS));S.ev.push({k:'haste',p,i:j,src})}if(d===0&&v.s.echo)v.c+=Math.round(v.s.echo*TPS)}
  if(s.copy&&d===0){const v=T.it[i+s.copy];if(v&&!v.s.copy&&!ITEMS[v.x.id].pas&&!(v.s.once&&u.cp)){if(v.s.once)u.cp=true;for(let q=0;q<(v.s.once||ITEMS[v.x.id].w>2?1:s.copies);q++)fire(S,p,i+s.copy,1,i,bm)}}
  if(s.reload)for(let q=0;q<(cm>1?2:1);q++){const j=feed(u,T.it[i-1])?i-1:feed(u,T.it[i+1])?i+1:-1;if(j>=0)reload(S,p,j,src)}if(s.reloadAll)T.it.forEach((v,j)=>{if(spent(v))reload(S,p,j,src)});
  if(s.reNb&&d===0&&!u.re)for(const j of[i-1,i+1])if(spent(T.it[j])){u.re=true;reload(S,p,j,src)}
- if(s.once&&d===0){T.used1++;for(const j of[i-1,i+1]){const v=T.it[j];if(v&&v.s.out)addSt(S,o,'brn',v.s.out,[p,j])}if(T.rep){T.rep=false;relE(S,p,26);reload(S,p,i,src)}}}
+ if(s.once&&d===0){T.used1++;for(const j of[i-1,i+1]){const v=T.it[j];if(v&&v.s.out)addSt(S,o,'brn',v.s.out,[p,j])}if(T.rep&&u.done){T.rep=false;relE(S,p,26);reload(S,p,i,src)}}}
 function step(S){const pre=S.pre||[];S.pre=null;S.ev=pre;const first=S.tick===0;S.tick++;const t=S.tick/TPS;
  if(first)for(const p of[0,1])for(const i of[8,9,14])if(S.P[p].C?.rel.includes(i))relE(S,p,i);
  if(first)for(const p of[0,1])S.P[p].cb.forEach((id,i)=>S.ev.push({k:'combo',p,id,i}));
  if(first)for(const p of[0,1])for(const s of['psn','brn']){const v=S.P[p].give[s];if(v){S.P[1-p][s]+=v;S.ev.push({k:'trait',p:1-p,s,v})}}
  if(first)for(const p of[0,1])S.P[p].it.forEach((u,i)=>{if(u.s.bcSh)shP(S,p,u.s.bcSh,[p,i]);if(u.s.bcPsn)addSt(S,1-p,'psn',u.s.bcPsn,[p,i]);if(u.s.bcSlow)S.P[1-p].it.forEach((_,j)=>slow(S,1-p,u.s.bcSlow,[p,i],j));if(u.s.start)u.c=u.s.T});
- for(const T of S.P){if(T.weak>0)T.weak--;if(T.wound>0)T.wound--;if(T.salt>0)T.salt--;if(T.refl>0)T.refl--;if(T.oN&&S.tick%TPS===0)T.hp=Math.max(1,T.hp-2*T.oN)}
+ for(const T of S.P){if(T.weak>0)T.weak--;if(T.wound>0)T.wound--;if(T.salt>0)T.salt--;if(T.refl>0)T.refl--;if(T.oN&&S.tick%TPS===0)T.hp=Math.max(1,T.hp-Math.min(2*T.oN,T.cape||99))}
  for(const p of[0,1]){const T=S.P[p];if(T.bolt&&S.tick%(4*TPS)===0){relE(S,p,10);hurt(S,1-p,T.bolt,'dmg')}}
  for(const T of S.P)if(++T.sT>=CFG.soulT*TPS){T.sT=0;if(T.souls<T.maxS)T.souls++}
  const o=hsh(S.tick*97+S.seed)<.5?1:0;for(const p of[o,1-o])for(let i=0;i<S.P[p].it.length;i++){const u=S.P[p].it[i];if(u.frz>0){u.frz--;continue}if(u.done||ITEMS[u.x.id].pas)continue;u.c+=u.haste>0?(u.slow>0?1:2):u.slow>0?.5:1;if(u.haste>0)u.haste--;if(u.slow>0)u.slow--;if(u.c>=u.s.T&&S.P[0].hp>0&&S.P[1].hp>0&&canAct(S.P[p],i)){u.c=0;fire(S,p,i)}}
@@ -124,7 +124,7 @@ function act0(S,by,a){const T=S.P[by];if(S.over)return false;
  // душі: торкнутися своєї речі (own) або ворожої. У кожного героя своя дія
  if(noTap(S,by,a))return false;const own=a.s===by,D=S.P[a.s],u=D.it[a.i],H=T.hero||'h5',k=T.k,z=T.sp,o=1-by;T.souls--;
  const ev=S.ev,src=[by,0,1];S.ev=S.pre||[];const say=t=>S.ev.push({k:'tap',p:a.s,i:a.i,t}),v=x=>Math.round(x*z);
- if(own){if(H==='h0'){if(u.done)reload(S,by,a.i,null);else{u.nx=1+.5*z*(u.s.once?.5:1);say('Сильніше!')}}else if(H==='h4')shP(S,by,v(13+6*k),src);else if(H==='h3'){u.nb=v(7+3*k);say('+'+u.nb+' вогню')}else if(H==='h2'){u.np=v(7+1.6*k);say('+'+u.np+' отрути')}else if(H==='h1'){const c=Math.min(10,Math.ceil(T.hp)-1);T.hp-=c;S.ev.push({k:'pay',p:by,v:c});u.nx=1+.7*z*(u.s.once?.5:1);say('Кров кипить!')}else{u.c+=Math.round(T.push*TPS);say('Швидше!')}}
+ if(own){if(H==='h0'){if(u.done)reload(S,by,a.i,null);else{u.nx=1+.5*z*(u.s.once?.5:1);say('Сильніше!')}}else if(H==='h4')shP(S,by,v(13+6*k),src);else if(H==='h3'){u.nb=v(7+3*k);say('+'+u.nb+' вогню')}else if(H==='h2'){u.np=v(7+1.6*k);say('+'+u.np+' отрути')}else if(H==='h1'){const c=Math.min(10,T.cape||99,Math.ceil(T.hp)-1);T.hp-=c;S.ev.push({k:'pay',p:by,v:c});u.nx=1+.7*z*(u.s.once?.5:1);say('Кров кипить!')}else{u.c+=Math.round(T.push*TPS);say('Швидше!')}}
  else{if(H==='h0'){u.nx=.5;say('Слабше')}else if(H==='h4')hurt(S,o,v(10+6*k),'dmg',src);else if(H==='h3')addSt(S,o,'brn',v(2+1*k),src);else if(H==='h2'){u.hex=v(8+1.6*k);say('Зурочено')}else if(H==='h1'){const g=hurt(S,o,v(8+5*k),'dmg',src);if(g>0)healP(S,by,g,src)}else{u.c=Math.max(0,u.c-CFG.pull*TPS*z);say('Назад!')}}
  S.pre=S.ev;S.ev=ev;return true}
 // бот: здібність і душі. Ним грають Claude, привиди й усі тести балансу
@@ -157,8 +157,9 @@ function placeFoe(R,f){const k=Math.min(6,R.wins),F=f==='b'&&k>0?{...mkFoe(k,rnd
 const SPOT=id=>SHOPS.find(x=>x.id===id)||STALLS.find(x=>x.id===id)||EVENTS.find(x=>x.id===id);
 function keep(R){if(R.node)R.visit[R.node]={goods:R.goods,rolls:R.rolls,opts:R.opts,done:R.done}}
 // перший вхід коштує крок, повернутися туди, де вже був, можна без кроку
+function brew(R){const o=[];for(const k of all(R).filter(x=>ITEMS[x.id].brew)){k.bs=(k.bs||0)+1;if((k.bs>=BRG||Math.random()<BRC[k.t])&&wid(R.stash)+1<=CFG.stash){const x=mk(rnd(ITEMS[k.id].brew));k.bs=0;R.stash.push(x);o.push(x)}}return o}
 function enter(R,id){const o=R.visit[id];if(!o){if(R.left<1)return false;R.left--}R.seen=[...R.seen.filter(x=>x!==id),id].slice(-9);
- if(!o)R.fresh=true;
+ if(!o){R.fresh=true;R.brw=brew(R)}
  if(id==='fight'){R.fd=true;R.side=true;R.foes=[R.lf];R.st='foe';return true}
  R.node=id;R.st='in';if(o){R.goods=o.goods;R.rolls=o.rolls;R.opts=o.opts;R.done=o.done;return true}
  R.done=null;R.rolls=0;R.opts=null;const s=SHOPS.find(x=>x.id===id),t=STALLS.find(x=>x.id===id),v=EVENTS.find(x=>x.id===id);R.goods=R.tg?.[id]?R.tg[id].map(a=>mk(...a)):s?stock(s,R):t?stall(t,R):[];if(v)R.opts=shuf(v.o.filter(k=>late(R,k))).slice(0,3);keep(R);return true}
@@ -167,7 +168,7 @@ function moved(R){if(R.fresh){R.fresh=false;R.nodes=R.tn?R.tn.shift()||[]:offer(
 // чужа річ потрапляє на прилавок рідко: з шансом c одна з речей стає річчю іншого героя
 const sneak=(l,R,c)=>{if(Math.random()<c&&l.length){const a=alienOf(R.hero).filter(i=>ITEMS[i].w<=2);l[l.length-1]=rnd(a)}return l};
 function stall(t,R){const D=R.deck,price=(x,m)=>{x.pr=Math.max(1,Math.round(buyP(x)*m));return x},tier=()=>Math.random()<(R.wins-1)*.07?2:1,by=(f,n)=>{const a=shuf(D.filter(f)),b=shuf(poolOf(R.hero).filter(i=>f(i)&&ITEMS[i].r<3&&!a.includes(i)));return a.concat(b).slice(0,n)};
- switch(t.kind){case'goods':{const ok=GOODS.filter(i=>{const k=ITEMS[i].sale;return k==='clean'?Object.values(R.curse).some(v=>v>0):!UN[k]||all(R).some(y=>ITEMS[y.id].fx?.[k])}),o=[];let g=0;while(o.length<5&&g++<60){const i=rnd(ok);if(o.filter(q=>q.id===i).length<2)o.push(mk(i))}return o}case'small':return by(i=>ITEMS[i].w===1&&!!ITEMS[i].fx?.dmg&&!AMMO(i),3).map(i=>price(mk(i,tier()),1));case'big':return by(i=>ITEMS[i].w===3,2).map(i=>price(mk(i,tier()),.85));
+ switch(t.kind){case'goods':{const ok=GOODS.filter(i=>{const k=ITEMS[i].sale;return k==='clean'?Object.values(R.curse).some(v=>v>0):!UN[k]||all(R).some(y=>ITEMS[y.id].fx?.[k==='crit'?'dmg':k])}),o=[];let g=0;while(o.length<5&&g++<60){const i=rnd(ok);if(o.filter(q=>q.id===i).length<2)o.push(mk(i))}return o}case'small':return by(i=>ITEMS[i].w===1&&!!ITEMS[i].fx?.dmg&&!AMMO(i),3).map(i=>price(mk(i,tier()),1));case'big':return by(i=>ITEMS[i].w===3,2).map(i=>price(mk(i,tier()),.85));
  case'pair':{const i=rnd(D);return[price(mk(i),1),price(mk(i),1)]}case'blind':return sneak(shuf(poolOf(R.hero)).slice(0,3),R,.3).map(i=>{const x=price(mk(i,tier()),.5);x.pr=Math.min(4,Math.max(2,x.pr));x.hid=1;return x});
  case'ench':return shuf(D).slice(0,2).map(i=>{const x=mk(i,tier());x.en=[rnd(Object.keys(ENCH).filter(e=>enOk(e,x)))];price(x,1);x.pr+=4;return x});case'cheap':return shuf(poolOf(R.hero).filter(i=>ITEMS[i].r===1)).slice(0,3).map(i=>price(mk(i),.5));
  case'high':return[price(mk(rnd(D),R.wins>3?3:2),1.1)];case'troph':return shuf(TROPH.filter(i=>R.wins>3||ITEMS[i].w<3)).slice(0,2).map(i=>price(mk(i),1.6));default:return shuf(D).slice(0,3).map(i=>{const x=mk(i);x.pr=0;return x})}}
@@ -180,7 +181,7 @@ function stock(s,R){if(s.ammo){const n=5+(has(17)?1:0)+(R.hero==='h0'?1:0),o=[],
 const shopP=(x,s)=>x.pr!=null?x.pr+(x.pr?cur('toll'):0):s?.blood?(buyP(x)+cur('toll'))*4:buyP(x)*(s?.top||s?.tro||s?.alien?1.5:1)+cur('toll')|0;
 // оновлення товарів: 1, 2, 3, 4… монети, у кожного торговця рахунок починається знову
 const rollP=R=>CFG.reroll*((R.rolls||0)+(has(7)?0:1));
-function gain(R,x){if(wid(R.table)+ITEMS[x.id].w<=pack(R))R.table.push(x);else if(wid(R.stash)+ITEMS[x.id].w<=CFG.stash||all(R).some(y=>y.id===x.id&&y.t===x.t&&x.t<4))R.stash.push(x);else return false;return true}
+function gain(R,x){if(!ITEMS[x.id].brew&&wid(R.table)+ITEMS[x.id].w<=pack(R))R.table.push(x);else if(wid(R.stash)+ITEMS[x.id].w<=CFG.stash||all(R).some(y=>y.id===x.id&&y.t===x.t&&x.t<4))R.stash.push(x);else return false;return true}
 // прокляття, яке зараз нічого не псує, не випадає: інакше воно безкоштовне
 const curOk=R=>Object.keys(CURSES).filter(k=>k==='leak'?R.hero==='h4'||R.rel.some(i=>[3,8,19].includes(i))||all(R).some(x=>stat(x).sh>0||ITEMS[x.id].bcSh||ITEMS[x.id].q?.shPer||ITEMS[x.id].q?.cinder):k==='dull'?R.table.some(x=>stat(x).dmg>0):true);
 function curse(R){const k=rnd(curOk(R));R.curse[k]=(R.curse[k]||0)+1;return`Прокляття «${CURSES[k].n}»: ${CURSES[k].f(R.curse[k])}`}

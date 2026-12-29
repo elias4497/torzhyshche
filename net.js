@@ -7,7 +7,7 @@ async function netInit(){const c=self.claude;if(!c?.use){netS='off';return netDr
  try{room=await c.use('room')}catch{}if(!room){netS='off';return netDraw()}netS='on';room.presence({v:VER,q:0}).catch(()=>{});room.onPeers(()=>{if(LB)match();netDraw()},e=>{netE=e?.code||'';netS='off';room=null;LB=null;netDraw()});netDraw()}
 let ndT=0;function netDraw(){if(view!=='duel'||ndT)return;ndT=setTimeout(()=>{ndT=0;if(view==='duel')draw()},120)}
 // VER міняємо з кожною зміною правил бою: різні версії не грають одна з одною
-const VER=22,LIVE=13000,skip={};
+const VER=23,LIVE=13000,skip={};
 const alive=p=>p.sameTab||p.updatedAt==null||Date.now()-p.updatedAt<LIVE,seekers=()=>people().filter(p=>p.presence.q===1&&p.presence.v===VER&&alive(p)&&!(skip[p.peer]>Date.now()));
 function seek(){if(!room)return;LB={pair:null,ok:null,t:Date.now(),pt:0};room.presence({q:1,v:VER,pair:null,go:null,h:G.hero,b:Date.now()}).catch(()=>{});match();draw()}
 function unseek(){LB=null;room?.presence({q:0,pair:null,go:null}).catch(()=>{})}
