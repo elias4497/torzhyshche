@@ -2,7 +2,7 @@
 const VX={};for(const n of['hb-l','hb-r','hb-rod','hb-blood','hb-psn','hb-arm','v-fire','v-fly','v-hit','v-cut']){const i=new Image;i.src='img/'+n+'.webp';VX[n]=i}
 const vok=n=>VX[n].complete&&VX[n].naturalWidth>0;
 // ----- смужка: кров, що хлюпає; низом золоті пластини щита; край роз’їдає отрута; згори горить вогонь -----
-const HB={h:42,l:44,r:46,ih:24};
+const HB={h:42,l:44,r:46,ih:24,cap:38};
 function hbMake(e){const c=document.createElement('canvas'),w=e.offsetWidth;c.className='hbc';c.width=(w+4)*2;c.height=HB.h*2+20;e.prepend(c);return{c,x:c.getContext('2d'),w:w+4,hp:null,lag:null,kick:0,sh:0,psn:0,brn:0,t:0}}
 function hbDraw(b,T){const now=performance.now(),d=Math.min(.4,(now-(b.t||now))/1000);b.t=now;const k=Math.max(0,Math.min(1,T.hp/T.max));if(b.hp==null)b.hp=b.lag=k;
  const s=1-Math.exp(-d*14);if(k<b.hp-.004)b.kick=Math.min(1,b.kick+(b.hp-k)*5);b.hp+=(k-b.hp)*s;if(b.lag<b.hp)b.lag=b.hp;else b.lag+=(b.hp-b.lag)*(1-Math.exp(-d*2.6));b.kick*=Math.exp(-d*2.4);
@@ -22,8 +22,8 @@ function hbDraw(b,T){const now=performance.now(),d=Math.min(.4,(now-(b.t||now))/
  c.restore();
  if(b.brn>.6&&vok('v-fire')&&b.hp>.01){const im=VX['v-fire'],fh=11+Math.min(13,Math.sqrt(b.brn)*2.4),fw=e-x0+2,by=y0+7;c.save();c.beginPath();c.rect(x0,0,fw,by);c.clip();for(let j=0;j<2;j++){const w=j?118:160,sp=j?-30:22,hh=fh*(j?.8:1)*(1+Math.sin(t*9+j*2)*.08);c.globalAlpha=j?.75:.95;let o=((t*sp+j*70)%w+w)%w-w;for(let x=x0+o;x<x0+fw;x+=w)c.drawImage(im,0,0,im.naturalWidth,205,x,by-hh,w,hh)}c.restore();const g=c.createLinearGradient(0,by-1,0,y0+H);g.addColorStop(0,'#ff7a1aaa');g.addColorStop(.6,'#ff5a1000');c.fillStyle=g;c.fillRect(x0,by-1,fw-3,H-6)}
  if(vok('hb-rod')){c.drawImage(VX['hb-rod'],x0-2,y0-4,iw+4,5.5);c.drawImage(VX['hb-rod'],x0-2,y0+H-1.5,iw+4,5.5)}
- const lh=HB.h,ly=5,sk=b.kick*3*Math.sin(t*50);if(vok('hb-l'))c.drawImage(VX['hb-l'],sk,ly,lh*162/151,lh);if(vok('hb-r'))c.drawImage(VX['hb-r'],W-lh*172/151,ly,lh*172/151,lh);
- if(T.hp>0&&k<.3){c.globalCompositeOperation='lighter';c.globalAlpha=.6+Math.sin(t*7)*.35;for(const[ex,ey]of[[.115,.45],[.43,.45]]){const S=spr('#ff2a1a');c.drawImage(S,ex*lh*1.07-7+1,ly+ey*lh-7,14,14)}c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
+ const lh=HB.cap,ly=5+(HB.h-HB.cap)/2,sk=b.kick*3*Math.sin(t*50);if(vok('hb-l'))c.drawImage(VX['hb-l'],3+sk,ly,lh*162/151,lh);if(vok('hb-r'))c.drawImage(VX['hb-r'],W-1-lh*172/151,ly,lh*172/151,lh);
+ if(T.hp>0&&k<.3){c.globalCompositeOperation='lighter';c.globalAlpha=.6+Math.sin(t*7)*.35;for(const[ex,ey]of[[.115,.45],[.43,.45]]){const S=spr('#ff2a1a');c.drawImage(S,3+ex*lh*1.07-7+1,ly+ey*lh-7,14,14)}c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
 const hbi=(n,v,t)=>`<span class="hbi" title="${t}"><img src="img/i-${n}.webp" alt="${t}" draggable="false">${v}</span>`;
 const hbTxt=T=>`<em>${Math.max(0,Math.ceil(T.hp))}<small> / ${T.max}</small></em><span class="stc">${T.parry?hbi('blk',T.parry,'Блок'):''}${T.weak>0?hbi('weak','','Слабкість'):''}${T.wound>0?hbi('wnd','','Рана'):''}${T.sh>0?hbi('sh',Math.round(T.sh),'Щит'):''}${T.psn?hbi('psn',Math.round(T.psn),'Отрута'):''}${T.brn?hbi('brn',Math.round(T.brn),'Вогонь'):''}</span>`;
 // ----- що летить: 0 лезо, 1 отрута, 2 вогонь, 3 щит, 4 лікування, 5 душа -----
