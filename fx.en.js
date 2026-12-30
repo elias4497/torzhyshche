@@ -5,7 +5,7 @@ const MATS={wet:'vial chalice kettle cauldron purif toxin balm holyw meat heart 
 const kindOf=id=>KIND[id]||(ITEMS[id]?.fx?.brn&&!ITEMS[id].fx.dmg?'fire':'magic');
 let ac,nb,mst,zN=0,zT=0;addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},true);
 // гучність ударів і голосу: 50 — звична, 100 — у півтора раза гучніше
-const svN=()=>G.sound?G.sv??50:0,svK=()=>{const n=svN();return n<=50?(n/50)**2:1+(n-50)*.01};
+const svN=()=>G.sound?G.sv??15:0,svK=()=>{const n=svN();return n<=50?(n/50)**2:1+(n-50)*.01};
 // усе йде через один стискач, щоб багато ударів разом не хрипіли
 const bus=()=>{if(!mst){mst=ac.createDynamicsCompressor();mst.threshold.value=-16;mst.ratio.value=8;mst.attack.value=.002;mst.release.value=.12;const p=ac.createGain(),l=ac.createDynamicsCompressor(),g=ac.createGain();p.gain.value=2.4;l.threshold.value=-5;l.ratio.value=20;l.attack.value=.001;l.release.value=.08;l.knee.value=2;g.gain.value=.62;p.connect(mst).connect(l).connect(g).connect(ac.destination);mst.inp=p;mst.out=g;g.gain.value=.62*svK()}return mst.inp};
 function noise(d,f,v,to,at=0,q=1,ty='bandpass'){if(!G.sound||!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;s.buffer=nb;s.loop=true;b.type=ty;b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(to||f,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(bus());s.start(t,Math.random()*.5);s.stop(t+d)}

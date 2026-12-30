@@ -1,7 +1,7 @@
 // ===== МУЗИКА МЕНЮ І ГОЛОС КОРОЛЯ МОГИЛ =====
 // Пісня грає всюди, крім забігу й бою. Файли вантажаться лише тоді, коли потрібні
 // Грає так само, як удари: окремий програвач на телефоні не слухався гучності
-const MV='d3ddb3',mvN=()=>(G.mus??G.sound)?G.mvl??50:0,musOn=()=>mvN()>0,MVOL=()=>1.9*(mvN()/100)**2.5;
+const MV='d3ddb3',mvN=()=>(G.mus??G.sound)?G.mvl??15:0,musOn=()=>mvN()>0,MVOL=()=>1.9*(mvN()/100)**2.5;
 let muB,muS=null,muG,muAt=0,muPos=0,muT=0;
 function muWant(){return musOn()&&!document.hidden&&view!=='run'&&view!=='fight'&&!document.querySelector('#qs')}
 // менша частота, щоб пісня займала менше пам'яті
