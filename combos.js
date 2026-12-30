@@ -53,7 +53,12 @@ const COMBOS=[
 {id:'noon',n:'Опівніч',pair:[['bigben'],['bell','pend']],t:'Баштовий годинник діє на 25% частіше',f:u=>fastS(is(u,'bigben'),.25)},
 {id:'bristle',n:'Сталева щетина',pair:[['hedge'],['rivet','mail']],t:'Їжак б’є в півтора раза сильніше',f:u=>is(u,'hedge').forEach(x=>x.s.qm=(x.s.qm||1)*1.5)},
 {id:'goodboy',n:'Вірний пес',pair:[['hound'],['bones','femur']],t:'Пес кидається вже після 2 дій',f:u=>is(u,'hound').forEach(x=>x.s.pk=2)},
-{id:'night',n:'Повелитель ночі',pair:[['cloak'],['gazeh','bat']],t:'Плащ дає вдвічі більше щита',f:u=>mulS(is(u,'cloak'),'sh',2)}];
+{id:'night',n:'Повелитель ночі',pair:[['cloak'],['gazeh','bat']],t:'Плащ дає вдвічі більше щита',f:u=>mulS(is(u,'cloak'),'sh',2)},
+{id:'ratrun',n:'Щурячий похід',pair:[['rat'],['pipe']],t:'Щурячий король рахує кожну малу річ за півтори',f:u=>is(u,'rat').forEach(x=>x.s.qm=(x.s.qm||1)*1.5)},
+{id:'scaff',n:'Плаха',pair:[['block'],['axe','cleaver']],t:'колода діє на 12% частіше, а коли у ворога менше третини здоров’я, б’є втричі сильніше',f:u=>{const l=is(u,'block');l.forEach(x=>x.s.exec=true);fastS(l,.12)}},
+{id:'swamp',n:'Іскра в болоті',pair:[['gas'],['ptorch','torch']],t:'вибух газу ще й підпалює ворога',f:u=>is(u,'gas').forEach(x=>x.s.gfire=6)},
+{id:'offbeat',n:'Збитий ритм',pair:[['metro'],['bclock']],t:'подвійна дія настає на 2 дії раніше',f:u=>is(u,'metro').forEach(x=>x.s.bt2=2)},
+{id:'debt',n:'Борг крові',pair:[['iou'],['bcup']],t:'Кістяна чаша починає бій уже раз наповненою',f:u=>is(u,'bcup').forEach(x=>x.s.full=1)}];
 // герой: яким комбо потрібно на 1 річ менше
 const HCOMBO={h0:['hoard'],h4:['wall','arsenal'],h3:['blaze','lights'],h2:['plague','nest'],h1:['blood'],h5:[]};
 const HCT={h0:'«Скарб мерця»: на 1 річ менше',h4:'«Стіна» й «Арсенал»: на 1 річ менше',h3:'«Пожежа» й «Сотня вогників»: на 1 річ менше',h2:'«Чума» й «Осине гніздо»: на 1 річ менше',h1:'«Жива кров»: на 1 річ менше',h5:'бонуси першої й останньої речі в півтора раза більші'};
