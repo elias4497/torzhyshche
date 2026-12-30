@@ -10,7 +10,7 @@ h5:{n:'Петля часу',d:[...CLASS.h5.slice(0,10).filter(k=>k!=='bell'),'xb
 const CLT={w:['Гарний стіл. Я його запам’ятав.','Твій раунд. Піду думати.','Оце було влучно.','Добре зіграно. Переставлю дещо.'],l:['Цей раунд мій. Спробуй щось проти моєї найбільшої речі.','Пощастило мені з крамницями.','Було близько? Ні? Наступного разу буде.','Перевір місця на столі: перша й остання річ мають бонуси.'],W:'Ти переміг чесно. Реванш?',L:'Дякую за гру! Дам реванш, коли захочеш.'};
 const clAs=(bot,f)=>{const r=G.R;G.R=bot;try{return f()}finally{G.R=r}};
 const clVal=x=>{const s=stat(x);return((s.dmg*s.multi*(1+s.crit)+s.sh*.8+s.heal*.8+s.psn*9+s.brn*3.2)/(s.once?9:s.cd)+(s.reload?5:0)+(s.reloadAll?6:0)+(s.per?2:0)+(ITEMS[x.id].bv||0)*(1+(x.t-1)*.5)+(s.charge+s.haste+Math.abs(s.copy)*4+s.slow+s.slowAll*3+s.thorns*.5)*1.2)/ITEMS[x.id].w};
-const clSide=(b,T)=>({table:T||b.table,hp:b.hp,C:{rel:b.rel,curse:b.curse,hero:b.hero},souls:b.souls,k:b.wins,hero:b.hero,psn:0,brn:0});
+const clSide=(b,T)=>({table:T||b.table,hp:Math.round(b.hp*DHP),C:{rel:b.rel,curse:b.curse,hero:b.hero},souls:b.souls,k:b.wins,hero:b.hero,psn:0,brn:0});
 const clAct=botAct;
 const clSim=(a,b,seed)=>{const S=battle(a,b,seed);while(!S.over){clAct(S,0);if(S.P[1].hero)clAct(S,1);step(S)}return S.P[0].hp/S.P[0].max-S.P[1].hp/S.P[1].max};
 function clGoods(b){for(const x of b.goods.filter(Boolean)){const p=buyP(x);if(b.gold<p+3)continue;if(ITEMS[x.id].sale){b.gold-=p;if(!doSale(x,b))b.gold+=p}else if(b.wins<4&&wid(b.stash)<CFG.stash-2&&x.id==='pouch'){b.gold-=p;b.stash.push(x)}}}
@@ -24,7 +24,7 @@ function clDay(b){return clAs(b,()=>{const log=[],id=b.wins<3&&b.locs.includes('
   if(t==='mage')clMage(b);else if(/^[ms]\d$/.test(t))clBuy(b);else{const o=rnd((b.opts||[]).filter(o=>OPT[o][2]<=b.gold&&!['pawn','melt','change','allin'].includes(o)));if(o&&b.hp>90){b.gold-=OPT[o][2];EV[o](b);autoMerge(b)}}}
  clSet(b);return LOCS.find(x=>x.id===id).n+(log.length?', '+log.join(', '):'')})}
 // розставляє речі: пробує переставити й замінити, лишає те, що краще б’ється
-function clSet(b){const F=[...(DU?.saw?[DU.saw]:[]),...choices(Math.min(6,b.wins),[]).slice(0,2).map(f=>({table:f.t,hp:f.hp,C:null,k:f.k,tr:f.tr}))],ev=T=>F.reduce((a,f,i)=>a+clSim(f.hero?{...clSide(b,T),hp:b.hp*DHP(b.wins)}:clSide(b,T),f,77+i)*(f.hero?1.6:1),0);let T=b.table,S=b.stash,v=T.length?ev(T):-9;const end=Date.now()+700;
+function clSet(b){const F=[...(DU?.saw?[DU.saw]:[]),...choices(Math.min(6,b.wins),[]).slice(0,2).map(f=>({table:f.t,hp:f.hp,C:null,k:f.k,tr:f.tr}))],ev=T=>F.reduce((a,f,i)=>a+clSim(f.hero?{...clSide(b,T),hp:b.hp*DHP}:clSide(b,T),f,77+i)*(f.hero?1.6:1),0);let T=b.table,S=b.stash,v=T.length?ev(T):-9;const end=Date.now()+700;
  for(let n=0;n<70&&Date.now()<end;n++){let t=T.slice(),s=S.slice();if(s.length&&Math.random()<.5){const x=rnd(s);s.splice(s.indexOf(x),1);t.splice(Math.random()*(t.length+1)|0,0,x);while(wid(t)>pack(b)){const y=rnd(t.filter(q=>q!==x));if(!y)break;t.splice(t.indexOf(y),1);s.push(y)}}else{if(t.length<2)continue;const x=t.splice(Math.random()*t.length|0,1)[0];t.splice(Math.random()*(t.length+1)|0,0,x)}if(!t.length||wid(t)>pack(b)||wid(s)>CFG.stash)continue;const q=ev(t);if(q>v){v=q;T=t;S=s}}
  b.table=T;b.stash=S;for(const x of b.stash.filter(x=>x.id==='pouch'&&b.wins>=4)){b.gold+=sellP(x);b.stash.splice(b.stash.indexOf(x),1)}while(wid(b.stash)>CFG.stash-3)b.gold+=sellP(b.stash.shift())}
 function startClaude(hero){const me=[G.hero,G.deck],h=hero||rnd(HEROES.filter(x=>x.id!==G.hero&&x.id!==G.clh)).id;G.clh=h;if(LB)unseek();G.pve=G.R;G.hero=h;G.deck=CLD[h].d;let b;try{G.R=null;b=newR('duel')}finally{[G.hero,G.deck]=me}b.wins=1;b.gold+=6;
@@ -33,5 +33,5 @@ const clReady=()=>{if(DU.day!==DU.round){DU.log=clDay(DU.bot);DU.day=DU.round}re
 function clFight(){clReady();const b=DU.bot,mine=unsnap(JSON.parse(JSON.stringify(snap(R,R.wins)))),his=clAs(b,()=>unsnap(JSON.parse(JSON.stringify(snap(b,b.wins)))));his.t.forEach(x=>x.m=1);DU.saw={...duelSide(mine),psn:0,brn:0};
  openFight(duelSide(mine,his.fp,his.fb),duelSide(his,mine.fp,mine.fb),Math.random()*2e9|0,0,{id:b.hero,n:'Claude',g:1,tr:{t:`Колода «${CLD[b.hero].n}»`}});B.duel=true}
 // після раунду Claude отримує те саме, що й ти: дохід, здоров’я, реліквію
-function clNext(won){const b=DU.bot;clAs(b,()=>{b.gold+=Math.max(0,CFG.income(b.wins)+b.table.reduce((a,x)=>a+stat(x).gold,0)+comboGoldOf(b)+(has(6)?3:0)-2*cur('debt')+(won?3:0));if(!won&&b.bounty)b.gold+=b.bounty;b.bounty=0;b.fp=b.fb=0;b.wins=Math.min(7,b.wins+1);b.hp+=CFG.hpWin+rootHp(b);relic(b,freeRel(b)[0]);newDay(b)})}
+function clNext(won){const b=DU.bot;clAs(b,()=>{b.gold+=Math.max(0,CFG.income(b.wins)+b.table.reduce((a,x)=>a+stat(x).gold,0)+comboGoldOf(b)+(has(6)?3:0)-2*cur('debt')+(won?3:0));if(!won&&b.bounty)b.gold+=b.bounty;b.bounty=0;b.fp=b.fb=0;b.wins=Math.min(7,b.wins+1);b.hp+=hpGain(b);relic(b,freeRel(b)[0]);newDay(b)})}
 const comboGoldOf=b=>comboState(b.table,b.hero).reduce((a,q)=>a+(q.on&&q.c.gold||0),0);

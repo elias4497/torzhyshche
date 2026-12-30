@@ -7,7 +7,7 @@ async function netInit(){const c=self.claude;if(!c?.use){netS='off';return netDr
  try{room=await c.use('room')}catch{}if(!room){netS='off';return netDraw()}netS='on';room.presence({v:VER,q:0}).catch(()=>{});room.onPeers(()=>{if(LB)match();netDraw()},e=>{netE=e?.code||'';netS='off';room=null;LB=null;netDraw()});netDraw()}
 let ndT=0;function netDraw(){if(view!=='duel'||ndT)return;ndT=setTimeout(()=>{ndT=0;if(view==='duel')draw()},120)}
 // VER міняємо з кожною зміною правил бою: різні версії не грають одна з одною
-const VER=23,LIVE=13000,skip={};
+const VER=24,LIVE=13000,skip={};
 const alive=p=>p.sameTab||p.updatedAt==null||Date.now()-p.updatedAt<LIVE,seekers=()=>people().filter(p=>p.presence.q===1&&p.presence.v===VER&&alive(p)&&!(skip[p.peer]>Date.now()));
 function seek(){if(!room)return;LB={pair:null,ok:null,t:Date.now(),pt:0};room.presence({q:1,v:VER,pair:null,go:null,h:G.hero,b:Date.now()}).catch(()=>{});match();draw()}
 function unseek(){LB=null;room?.presence({q:0,pair:null,go:null}).catch(()=>{})}
@@ -88,7 +88,7 @@ function endDuel(wn){const d=DU;DU=null;pzShow('');lkDrop();if(!d?.local)room?.p
 function forfeit(why,wn){if(!DU||DU.end)return;cancelAnimationFrame(raf);const n=10;G.bones+=DU.my>0||DU.round>1?25:n;if(DU.link)G.dw++;endDuel(wn||DU.link);B=null;sel=null;view='menu';draw();toast(why+'. Перемога твоя!',1);Z.win()}
 // ----- привиди -----
 async function loadGhosts(){try{const q=await ddb.collection('ghosts').limit(300).get();ghosts=q.docs.map(d=>({pid:String(d.id).split('-')[1],q:d.data()})).filter(x=>x.pid!==G.pid)}catch{ghosts=ghosts||[]}}
-function keepGhost(k){const s=snap(R,k);G.gh=G.gh||{};G.gh[k]=s;if(ddb)ddb.doc(`ghosts/k${k}-${G.pid}`).set(s).catch(()=>{})}
+function keepGhost(k){const s=snap(R,k);if(R.mode==='duel')s.hp=Math.round(s.hp-(CFG.hpDuel-CFG.hpWin)*(k-1));G.gh=G.gh||{};G.gh[k]=s;if(ddb)ddb.doc(`ghosts/k${k}-${G.pid}`).set(s).catch(()=>{})}
 function ghostFoes(k){if(k===7)return choices(7);const o=[],add=(q,own)=>{const g=unsnap(q);if(g&&g.k===k)o.push({id:g.hero,n:own?'Твій привид':'Привид: '+HERO(g.hero).n,g,k,hp:g.hp,t:g.t,tr:{t:HERO(g.hero).p}})};shuf((ghosts||[]).filter(x=>x.q?.k===k)).slice(0,3).forEach(x=>add(x.q));if(o.length<3&&R.gh0?.[k])add(R.gh0[k],1);return o.concat(choices(k,R.met)).slice(0,3)}
 
 // ===== ДУЕЛЬ КОДОМ: без мережі. Стіл стає текстом, друзі обмінюються ним у месенджері, бій в обох однаковий =====
