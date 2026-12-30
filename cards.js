@@ -111,7 +111,7 @@ oath:{n:'Кривава клятва',r:4,w:2,cd:5,pas:1,q:{oath:.3},bv:11,cry:[
 dart:{n:'Отруйний дротик',r:1,w:1,cd:4,fx:{dmg:8,psn:2},cry:['two','dmg','psn',1]},
 meat:{n:'Протухле м’ясо',r:2,w:2,cd:5,fx:{psn:10},q:{spoil:1},cry:['foePsn',9]},
 flint:{n:'Кресало',r:1,w:1,cd:4,fx:{brn:3},q:{kindle:1},bv:1,cry:['all','brn',2]},
-band:{n:'Бинти',r:1,w:1,cd:5,fx:{heal:13},cry:['all','heal',4]},
+band:{n:'Бинти',r:1,w:1,cd:5,fx:{heal:13},stanch:1,cry:['all','heal',4]},
 salt:{n:'Сіль',r:2,w:1,cd:4,q:{salt:3},bv:4,cry:['nbFast',.1]},
 pitch:{n:'Липка смола',r:2,w:1,cd:5,q:{tar:2.6},bv:4,cry:['nbFast',.1]},
 dsword:{n:'Дволезий меч',r:3,w:2,cd:5,fx:{dmg:46},q:{pay:8},cry:['self','dmg',14]},
@@ -146,7 +146,26 @@ claw:{n:'Пазурі дракона',r:5,w:3,cd:6,fx:{dmg:20,brn:9},multi:2,cry
 artery:{n:'Жива артерія',r:5,w:3,cd:5,fx:{dmg:36,heal:32},leech:.4,cry:['hp',90]},
 // нові дрібнички лише в кінець: журнал боїв пам’ятає речі за номером
 shard:{n:'Поламаний камінь',r:0,w:1,cd:99,pr:2,sale:'dmg',sv:2},
-oil:{n:'Олива для леза',r:0,w:1,cd:99,pr:3,sale:'crit',sv:6}};
+oil:{n:'Олива для леза',r:0,w:1,cd:99,pr:3,sale:'crit',sv:6},
+// 18 спільних речей: ефекти вибрав сам автор гри. at — у якого ще торговця лежить, якщо за числами не видно
+knuck:{n:'Кований кулак',r:2,w:2,cd:5,fx:{dmg:26},q:{guard:24},bv:2,cry:['two','dmg','sh',3]},
+gate:{n:'Цвинтарна брама',r:3,w:3,cd:5.5,fx:{sh:74},q:{fall:100},bv:3,cry:['all','sh',6]},
+prayer:{n:'Лицарська молитва',r:2,w:1,cd:5,pas:1,bcSh:30,q:{bless:.35},at:'m4',bv:4,cry:['all','sh',4]},
+rat:{n:'Щурячий король',r:3,w:2,cd:5,q:{swarm:8},at:'m0',bv:6,cry:['nbFast',.1]},
+needles:{n:'Мішечок голок',r:1,w:1,cd:3.5,fx:{dmg:3},multi:2,q:{needle:1},bv:1,cry:['self','dmg',2]},
+pipe:{n:'Дудка щуролова',r:2,w:1,cd:5,pas:1,q:{piper:.13},at:'m2',bv:4,cry:['nbFast',.08]},
+plinth:{n:'Кам’яний постамент',r:2,w:1,cd:5,pas:1,q:{plinth:.32},at:'m0',bv:4,cry:['nb','dmg',8]},
+ladder:{n:'Пожирач ударів',r:3,w:2,cd:5,fx:{dmg:27},q:{curb:1},bv:3,cry:['self','dmg',8]},
+block:{n:'Катова колода',r:3,w:3,cd:8,fx:{dmg:70},q:{grudge:1},bv:3,cry:['self','dmg',18]},
+ptorch:{n:'Чумний факел',r:2,w:2,cd:4,fx:{psn:3,brn:6},q:{alt:1},bv:1,cry:['two','psn','brn',1]},
+gas:{n:'Болотний газ',r:2,w:1,cd:6,q:{gas:.3},at:'m1',bv:4,cry:['all','psn',1]},
+smoke:{n:'Димова кадильниця',r:1,w:2,cd:6,fx:{psn:3,brn:6},cry:['two','psn','brn',1]},
+bclock:{n:'Зламаний годинник',r:2,w:1,cd:5,pas:1,q:{early:7},at:'m2',bv:4,cry:['nbFast',.08]},
+metro:{n:'Метроном',r:3,w:1,cd:5,pas:1,q:{beat:7},at:'m2',bv:4,cry:['nbCrit',.08]},
+drill:{n:'Піщаний бур',r:2,w:2,cd:5,fx:{dmg:28},q:{snag:1.5},at:'m2',bv:3,cry:['self','dmg',8]},
+bcup:{n:'Кістяна чаша',r:2,w:1,cd:4,fx:{heal:11},q:{fill:.15},at:'m1',bv:4,cry:['all','heal',4]},
+iou:{n:'Боргова розписка',r:3,w:1,cd:5,pas:1,q:{iou:.3},at:'m0',bv:6,cry:['gold',6]},
+jester:{n:'Маска блазня',r:2,w:1,cd:4,q:{joke:1},at:'m0',bv:4,cry:['nbCrit',.08]}};
 const COLL=Object.keys(ITEMS).filter(k=>ITEMS[k].r<5&&ITEMS[k].r>0),GOODS=Object.keys(ITEMS).filter(k=>ITEMS[k].r===0),TROPH=Object.keys(ITEMS).filter(k=>ITEMS[k].r===5);
 const RAR=['Дрібничка','Звичайна','Рідкісна','Епічна','Легендарна','Трофей'],RC=['#7fd0a8','#b9a48d','#4fa3f0','#c06bf5','#ffab2e','#ff5f7f'];
 const STARTER=['knife','fang','candle','vial','coin','shroom','bomb','sword','shield','skull','xbow','trap'];
@@ -159,7 +178,7 @@ h2:['snake','ring','doll','skull','spider','cauldron','hydra','broom','frog','si
 h1:['leeches','heart','chalice','bat','cage','coffin','moon','bblade','thirst','crystal','cloak','gazeh','oath'],
 h5:['compass','bell','glass','horn','eyejar','orb','book','gear','pend','sundial','knight','bigben','stopt']};
 // їх зараз отримують усі одразу, щоб перевірити в дуелях
-const NEW25=['forge','sala','ashcl','hexl','purif','sabbat','knight','bigben','stopt','rivet','hedge','mail','bones','hound','bking','cloak','gazeh','oath','dart','meat','flint','band','salt','pitch','dsword'];
+const NEW25=['forge','sala','ashcl','hexl','purif','sabbat','knight','bigben','stopt','rivet','hedge','mail','bones','hound','bking','cloak','gazeh','oath','dart','meat','flint','band','salt','pitch','dsword'],NEW18=['knuck','gate','prayer','rat','needles','pipe','plinth','ladder','block','ptorch','gas','smoke','bclock','metro','drill','bcup','iou','jester'];
 const CLS={};for(const h in CLASS)for(const k of CLASS[h])CLS[k]=h;
 const COMMON=COLL.filter(k=>!CLS[k]),OWNMIN=5,poolOf=h=>COLL.filter(k=>!CLS[k]||CLS[k]===h),alienOf=h=>COLL.filter(k=>CLS[k]&&CLS[k]!==h);
 // початкова колода героя: п’ять класових і сім спільних
@@ -183,10 +202,17 @@ horde:(v,L,M)=>['Гурт:',`ще +${Math.round(v*M)} шкоди за кожну
 throng:(v,L,M)=>['Військо:',`${Math.round(v*M)} шкоди за кожну річ на твоєму столі, але сусіди втрачають 1 с заряду`],
 daze:(v,L,M,t)=>['Гіпноз:',`річ ворога, найближча до дії, втрачає ${pc(dazeV(v,t))} заряду`],oath:(v,L,M,t)=>['Клятва:',`уся твоя зброя на ${pc(oathV(v,t))} сильніша, але щосекунди ти втрачаєш 2 здоров’я`],
 spoil:(v)=>['Сморід:',`тобі теж дістається ${v} отрути`],kindle:(v,L,M)=>['Розгоряється:',`кожна дія додає ще +${Math.max(1,Math.round(v*M))} вогню до кінця бою`],
-salt:(v,L)=>['Сіль на рани:',`${n1(v*L)} с щити й лікування ворога на 40% слабші`],tar:(v,L)=>['Липне:',`дві випадкові речі ворога сповільнені на ${n1(v*L)} с`]};
+salt:(v,L)=>['Сіль на рани:',`${n1(v*L)} с щити й лікування ворога на 40% слабші`],guard:(v,L,M)=>['Захист:',`якщо в тебе немає щита, дає ще ${Math.round(v*M)} щита`],fall:(v,L,M)=>['Брама падає:',`коли ворог уперше за бій пробиває твій щит, він отримує ${Math.round(v*M)} шкоди`],bless:(v,L,M,t)=>['Благословення:',`увесь щит, який ти отримуєш, більший на ${pc(upV(v,t))}`],
+swarm:(v,L,M)=>['Зграя:',`завдає ${Math.round(v*M)} шкоди за кожну малу річ на твоєму столі`],needle:(v,L,M)=>['Голки:',`кожен удар сильніший на ${Math.round(v*M)} за кожну іншу малу річ на твоєму столі`],piper:(v,L,M,t)=>['Малі вперед:',`твої малі речі на ${pc(upV(v,t))} швидші, а великі на 10% повільніші`],
+plinth:(v,L,M,t)=>['Опора:',`одна велика річ поруч сильніша на ${pc(upV(v,t))}`],curb:(v,L,M,t)=>['Збиває удари:',`наступна дія кожної речі ворога, що б’є кілька разів, має на ${t>2?2:1} ${t>2?'удари':'удар'} менше`],grudge:()=>['Помста:','коли в тебе менше половини здоров’я, заряджається вдвічі швидше'],alt:()=>['По черзі:','раз дає вогонь, раз отруту'],
+gas:(v,L)=>['Вибух газу:',`якщо ворог отруєний, завдає ${pc(v*L)} шкоди, яку отрута зробила йому за останні 6 с`],early:(v,L,M,t)=>['Гарний початок:',`перші ${n1(upV(v,t))} с бою річ праворуч заряджається вдвічі швидше`],beat:(v,L,M,t)=>['У такт:',`кожна ${v+1-t}-а дія на твоєму столі подвійна`],snag:(v,L)=>['Грузне:',`найшвидша річ ворога сповільнена на ${n1(v*L)} с`],
+fill:(v,L,M,t)=>['Наповнюється:',`щоразу, коли ти загалом втратив половину свого здоров’я, твоє лікування сильніше на ${pc(upV(v,t))} до кінця бою`],iou:(v,L,M,t)=>['Розплата:',`бій починаєш із 85% здоров’я, зате вся твоя зброя на ${pc(upV(v,t))} сильніша`],
+joke:(v,L,M)=>['Жарт:',`робить щось одне навмання: ${Math.round(20*M)} шкоди, ${Math.round(20*M)} лікування або ${Math.round(3*M)} отрути`],tar:(v,L)=>['Липне:',`дві випадкові речі ворога сповільнені на ${n1(v*L)} с`]};
+// кровотеча: шанс на кожен удар по ворогу без щита. BLV здоров'я щосекунди, до кінця бою або до бинта; рани додаються
+const BLV=5,BL={};for(const[c,l]of[[.05,'knife nails needles snake jaw cage thornc feather leeches'],[.1,'xbow dart hound bat tentacle trap'],[.15,'sword mace fork axe scythe sickle bblade dsword stake spade claw cleaver block hydra']])for(const k of l.split(' '))BL[k]=c;
 // як ефекти ростуть із рівнем t
-const cind=(v,t)=>Math.round(v*(1+.75*(t-1))),tollV=(v,t)=>v*(1+.3*(t-1)),haltV=(v,t)=>v*(1+.25*(t-1)),refV=(v,t)=>v+.1*(t-1),dazeV=(v,t)=>v*(1+.4*(t-1)),oathV=(v,t)=>v*(1+.35*(t-1));
-const QC={parry:'блок',last:'дубль',jinx:'½',coven:'шабаш',toll:'+заряд',halt:'стоп',quill:'голки',reflect:'відбій',throng:'військо',oath:'+сила',cinder:'попіл',salt:'сіль',tar:'смола'};
+const upV=(v,t)=>v*(1+.4*(t-1)),cind=(v,t)=>Math.round(v*(1+.75*(t-1))),tollV=(v,t)=>v*(1+.3*(t-1)),haltV=(v,t)=>v*(1+.25*(t-1)),refV=(v,t)=>v+.1*(t-1),dazeV=(v,t)=>v*(1+.4*(t-1)),oathV=(v,t)=>v*(1+.35*(t-1));
+const QC={bless:'+щит',swarm:'рій',piper:'малі',plinth:'опора',gas:'газ',early:'старт',beat:'×2',fill:'+лік.',iou:'+сила',joke:'?',parry:'блок',last:'дубль',jinx:'½',coven:'шабаш',toll:'+заряд',halt:'стоп',quill:'голки',reflect:'відбій',throng:'військо',oath:'+сила',cinder:'попіл',salt:'сіль',tar:'смола'};
 const deckBad=(d,h)=>!Array.isArray(d)||d.length!==DECK||new Set(d).size!==DECK||!d.every(k=>poolOf(h).includes(k))||d.filter(k=>CLS[k]).length<OWNMIN;
 const DECK=12;
 const MULT=[0,1,1.9,3.4,6],MULT1=[0,1,1.5,2.1,2.8], /* одноразові ростуть повільніше: інакше вбивають одним ударом */ TIER=['','Іржа','Залізо','Срібло','Кров'];
@@ -212,11 +238,11 @@ const RELICS=[
 {n:'Камінь повторення',t:'перша використана за бій одноразова річ одразу перезаряджається'}];
 // торговці: f — що продає. th: лише за своєю темою, частина з твоєї колоди, решта нове для твого героя
 const SHOPS=[
-{id:'m0',n:'Беззубий зброяр',d:'Лише зброя',say:'Гостре. Дуже гостре.',th:1,f:I=>I.fx?.dmg||I.brew?.includes('shard')},
-{id:'m1',n:'Болотна знахарка',d:'Отрута й лікування',say:'Одне вб’є, друге врятує.',th:1,f:I=>I.fx?.psn||I.fx?.heal&&!I.fx.dmg||I.brew?.includes('balm')},
-{id:'m2',n:'Свічкар',d:'Вогонь і чари часу',say:'Світло потрібне й мертвим.',th:1,f:I=>I.fx?.brn||I.charge||I.haste||I.echo||I.copy},
+{id:'m0',n:'Беззубий зброяр',d:'Лише зброя',say:'Гостре. Дуже гостре.',th:1,f:I=>I.fx?.dmg||I.at==='m0'||I.brew?.includes('shard')},
+{id:'m1',n:'Болотна знахарка',d:'Отрута й лікування',say:'Одне вб’є, друге врятує.',th:1,f:I=>I.fx?.psn||I.fx?.heal&&!I.fx.dmg||I.at==='m1'||I.brew?.includes('balm')},
+{id:'m2',n:'Свічкар',d:'Вогонь і чари часу',say:'Світло потрібне й мертвим.',th:1,f:I=>I.fx?.brn||I.charge||I.haste||I.echo||I.copy||I.at==='m2'},
 {id:'m3',n:'Рогата ворожка',d:'Будь-що з колоди, рідкісне частіше',say:'Я вже бачила твій вибір.',f:()=>1,rare:1},
-{id:'m4',n:'Чумний лікар',d:'Щити, шипи, лікування',say:'Дешевше за похорон.',th:1,f:I=>(I.fx?.sh||I.fx?.heal||I.thorns)&&!I.fx?.dmg},
+{id:'m4',n:'Чумний лікар',d:'Щити, шипи, лікування',say:'Дешевше за похорон.',th:1,f:I=>(I.fx?.sh||I.fx?.heal||I.thorns||I.at==='m4')&&!I.fx?.dmg},
 {id:'m5',n:'Мандрівник',d:'Лише речі інших героїв',say:'Ці речі ще шукають хазяїна.',alien:1,rareS:1,f:()=>1},
 {id:'m6',n:'Чорний ринок',d:'Рівень II, плата кров’ю',say:'Золото? Ні. Простягни руку.',up:1,blood:1,f:()=>1},
 {id:'m7',n:'Збирач трофеїв',d:'Особливі речі ворогів',say:'Їхні господарі вже не проти.',tro:1,f:()=>1},

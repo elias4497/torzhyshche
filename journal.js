@@ -1,9 +1,9 @@
 // ===== ЖУРНАЛ ДУЕЛЕЙ: кожен бій із гравцем записується сам. Запису досить, щоб повторити бій крок у крок =====
 // Нічого особистого: лише столи, герої, натиски й випадковий номер пристрою
-const won=()=>(B.over==='win')===(B.me===0);
-const tally=(S,ev)=>{const D=S.dt||={psn:[{},{}],brn:[{},{}]},seen={};for(const e of ev){const s=e.src,own=s&&!s[2]&&S.sm[s[0]]?.[s[1]]!=null;
- if(e.k==='addp'||e.k==='addb'){const d=D[e.k==='addp'?'psn':'brn'][e.p],k=own&&s[0]!==e.p?s[1]:'h';d[k]=(d[k]||0)+e.v}
- else if((e.k==='psn'||e.k==='brn')&&!s){const z=e.k+e.p;if(seen[z])continue;seen[z]=1;const d=D[e.k][e.p],a=Object.values(d).reduce((x,y)=>x+y,0);if(a)for(const k in d)if(k!=='h')S.sm[1-e.p][k]+=e.v*d[k]/a}
+const won=()=>B.co?B.over==='win':(B.over==='win')===(B.me===0);
+const tally=(S,ev)=>{if(S.co)return coTally(S,ev);const D=S.dt||={psn:[{},{}],brn:[{},{}],bld:[{},{}]},seen={};for(const e of ev){const s=e.src,own=s&&!s[2]&&S.sm[s[0]]?.[s[1]]!=null;
+ if(e.k==='addp'||e.k==='addb'||e.k==='addx'){const d=D[{addp:'psn',addb:'brn',addx:'bld'}[e.k]][e.p],k=own&&s[0]!==e.p?s[1]:'h';d[k]=(d[k]||0)+e.v}
+ else if((e.k==='psn'||e.k==='brn'||e.k==='bld')&&!s){const z=e.k+e.p;if(seen[z])continue;seen[z]=1;const d=D[e.k][e.p],a=Object.values(d).reduce((x,y)=>x+y,0);if(a)for(const k in d)if(k!=='h')S.sm[1-e.p][k]+=e.v*d[k]/a}
  else if(own&&/^(dmg|heal|sh)$/.test(e.k))S.sm[s[0]][s[1]]+=e.v}};
 const JT='torzhyshche/log',JMAX=40,jBuild=()=>document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1]||'';
 const jLoad=()=>{try{return JSON.parse(localStorage.getItem('torglog'))||[]}catch{return[]}},jSave=l=>{try{localStorage.setItem('torglog',JSON.stringify(l))}catch{}};
@@ -19,9 +19,9 @@ function askBox(o){document.querySelector('#nm')?.remove();document.body.insertA
 const askName=ok=>askBox({h:'Як тебе звати?',p:'Ім’я побачать суперники й журнал дуелей. Можна прізвисько, прізвище краще не пиши.',ph:'Ім’я',max:14,go:'Готово',at:'enterkeyhint="done"',v:nick(G.nick),er:'Потрібно хоча б дві літери',ck:s=>nick(s).length>1&&nick(s),ok:v=>{G.nick=v;save();Z.put();ok()}});
 const askCode=()=>askBox({h:'Код кімнати',p:'П’ять знаків, які тобі надіслав друг.',ph:'Код',max:12,go:'Увійти',at:'class="cde" autocapitalize="characters" enterkeyhint="go" inputmode="text"',er:'Код має 5 знаків. Перевір, чи все вписано',ck:s=>lkClean(s),ok:v=>lkOpen(v,false)});
 // хто навпроти: запам'ятовуємо, бо зв'язок може на мить зникнути
-const opWho=()=>{if(!DU||DU.local||DU.code)return'';const p=DU.nr.peers().find(p=>p.peer===DU.op)?.presence;if(p){DU.on=nick(p.n)||DU.on||'';DU.oi=isPid(p.i)||DU.oi||null;DU.oc=cosIn(p.lk)||DU.oc||null}return DU.on||''};
+const opWho=()=>{if(!DU||DU.local||DU.code)return'';const p=DU.nr.peers().find(p=>p.peer===DU.op)?.presence;if(p){DU.on=nick(p.n)||DU.on||'';DU.oi=isPid(p.i)||DU.oi||null;DU.oc=cosIn(p.lk)||DU.oc||null}return DU.on||(DU.co?'Напарник':'')};
 function jRec(){return{v:VER,b:jBuild(),d:hstr(DU.name).toString(36),r:DU.round,at:Date.now(),me:B.me,pid:G.pid,n:jTwo(nick(G.nick),opWho()),i:jTwo(G.pid,DU.oi||null),sc:B.me?[DU.his,DU.my]:[DU.my,DU.his],s:B.me?[DU.hs.s,DU.snap]:[DU.snap,DU.hs.s],sd:B.seed,a:B.log||[],x:[B.over==='win'?0:1,B.tick,Math.round(B.P[0].hp),Math.round(B.P[1].hp)]}}
-function jAdd(){try{if(!DU||!B.net||DU.local||DU.code)return;const q=jRec(),l=jLoad();l.push({k:`${q.d}-${q.r}-${q.me}`,n:0,s:JSON.stringify(q)});jSave(l.slice(-JMAX));jPut(q);setTimeout(jSend,1500)}catch(e){console.error(e)}}
+function jAdd(){try{if(!DU||!B.net||DU.local||DU.code||DU.co)return;const q=jRec(),l=jLoad();l.push({k:`${q.d}-${q.r}-${q.me}`,n:0,s:JSON.stringify(q)});jSave(l.slice(-JMAX));jPut(q);setTimeout(jSend,1500)}catch(e){console.error(e)}}
 // надсилаємо, доки свій же запис не повернеться від сервера. Раз на добу поновлюємо всі, бо сервери можуть їх забути
 let jOn=null;function jSend(){if(jOn||self.claude?.use||!G?.pid)return;let day=0;try{day=+localStorage.getItem('torglogd')||0}catch{}const old=Date.now()-day>864e5,l=jLoad(),out=l.filter(q=>old||!q.n);if(!out.length)return;
  const T=`${JT}/${G.pid}`,seen={},C=BROKERS.map((u,i)=>{let c;const done={};c=mqtt(u,T,(t,s)=>{if(s)(seen[t.split('/').pop()]||=new Set).add(i)},()=>{if(c?.up())for(const q of out)if(!done[q.k]){done[q.k]=1;c.pub(`${T}/${q.k}`,q.s)}});return c});

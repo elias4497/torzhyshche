@@ -3,17 +3,17 @@
 // f(u,T,A) міняє речі на початку бою: u — учасники, T — сторона, A — усі речі столу
 const mulS=(l,k,v)=>l.forEach(x=>{if(x.s[k])x.s[k]=Math.round(x.s[k]*v)}),fastS=(l,v)=>l.forEach(x=>x.s.T=Math.max(16,Math.round(x.s.T*(1-v)))),nbS=(u,A)=>A.filter((x,i)=>!u.includes(x)&&(u.includes(A[i-1])||u.includes(A[i+1]))),pow=(l,v)=>l.forEach(x=>{amp(x.s,v);KEYS.forEach(k=>x.s[k]=Math.round(x.s[k]))}),is=(u,...id)=>u.filter(x=>id.includes(x.x.id));
 const COMBOS=[
-{id:'blades',g:'Рій',n:'Рій лез',any:3,of:['knife','nails','stake','femur','dice','jaw','bones','dart'],t:'ці речі б’ють на 35% частіше',f:u=>fastS(u,.35)},
+{id:'blades',g:'Рій',n:'Рій лез',any:3,of:['knife','nails','stake','femur','dice','jaw','bones','dart','needles'],t:'ці речі б’ють на 35% частіше',f:u=>fastS(u,.35)},
 {id:'nest',g:'Рій',n:'Осине гніздо',any:3,of:['fang','snake','shroom','ring','leeches','syringe','dart'],t:'кожна дія однієї дає іншим пів секунди заряду',f:u=>u.forEach(x=>x.s.gang=1)},
 {id:'lights',g:'Рій',n:'Сотня вогників',any:3,of:['candle','torch','bomb','hand','idol','flint'],t:'ці речі починають бій на чверть зарядженими',f:u=>u.forEach(x=>x.c=Math.max(x.c,Math.round(x.s.T/4)))},
 {id:'hoard',g:'Рій',n:'Скарб мерця',any:3,of:['coin','key','scroll','rosary','ring','dice'],t:'60 щита на початку і +5 монет після бою',gold:5,f:(u,T)=>T.sh+=60},
-{id:'guard',g:'Загін',n:'Варта',any:2,of:['shield','mace','hammer','helm','sword','mirror','tower','gaunt','knight','mail','dsword'],t:'сусіди цих речей на 25% сильніші',f:(u,T,A)=>pow(nbS(u,A),1.25)},
+{id:'guard',g:'Загін',n:'Варта',any:2,of:['shield','mace','hammer','helm','sword','mirror','tower','gaunt','knight','mail','dsword','knuck'],t:'сусіди цих речей на 25% сильніші',f:(u,T,A)=>pow(nbS(u,A),1.25)},
 {id:'ward',g:'Загін',n:'Лазарет',any:2,of:['heart','chalice','bouquet','phoenix','bat','band','purif'],t:'коли ці речі лікують, вони ще й дають пів стільки щита',f:u=>u.forEach(x=>x.s.sh+=Math.round(x.s.heal/2))},
-{id:'dungeon',g:'Загін',n:'Катівня',any:2,of:['chain','fork','xbow','cleaver','skull','spider','pitch'],t:'сусіди цих речей на 20% швидші',f:(u,T,A)=>fastS(nbS(u,A),.2)},
+{id:'dungeon',g:'Загін',n:'Катівня',any:2,of:['chain','fork','xbow','cleaver','skull','spider','pitch','ladder','drill'],t:'сусіди цих речей на 20% швидші',f:(u,T,A)=>fastS(nbS(u,A),.2)},
 {id:'seer',g:'Загін',n:'Кабінет провидиці',any:2,of:['orb','glass','book','scales','lantern','mask'],t:'сусіди цих речей мають +25% шанс подвійної дії',f:(u,T,A)=>nbS(u,A).forEach(x=>x.s.crit+=.25)},
-{id:'giants',g:'Велети',n:'Поступ велетів',any:2,of:['axe','scythe','fist','coffin','cannon','trap'],t:'приголомшують річ ворога на 1 с, а удари багаторазових ще й проходять крізь щит',f:u=>u.forEach(x=>{if(!x.s.once)x.s.pierce=1;x.s.slow+=1})},
+{id:'giants',g:'Велети',n:'Поступ велетів',any:2,of:['axe','scythe','fist','coffin','cannon','trap','block'],t:'приголомшують річ ворога на 1 с, а удари багаторазових ще й проходять крізь щит',f:u=>u.forEach(x=>{if(!x.s.once)x.s.pierce=1;x.s.slow+=1})},
 {id:'siege',g:'Велети',n:'Облога',any:2,of:['barrel','cannon','cauldron','dragon','claw','hydra','axe','bking','sabbat'],t:'перша дія кожної з цих речей на 60% сильніша',f:u=>u.forEach(x=>x.s.first2=1)},
-{id:'keep',g:'Велети',n:'Фортеця',any:2,of:['gargoyle','obelisk','throne','trap','barrel','fist','bigben','forge','scythe'],t:'на початку бою отримуєш 100 щита',f:(u,T)=>T.sh+=100},
+{id:'keep',g:'Велети',n:'Фортеця',any:2,of:['gargoyle','obelisk','throne','trap','barrel','fist','bigben','forge','scythe','gate'],t:'на початку бою отримуєш 100 щита',f:(u,T)=>T.sh+=100},
 {id:'volley',g:'Залп',n:'Останній залп',any:3,of:Object.keys(ITEMS).filter(k=>ITEMS[k].once),t:'усі твої одноразові речі на 20% сильніші',f:u=>pow(u,1.2)},
 {id:'plague',g:'Стихія',n:'Чума',any:3,stat:'psn',t:'уся твоя отрута на 20% сильніша',f:(u,T,A)=>mulS(A,'psn',1.2)},
 {id:'blaze',g:'Стихія',n:'Пожежа',any:3,stat:'brn',t:'твій вогонь згасає на чверть повільніше',f:(u,T)=>T.keep=1},
