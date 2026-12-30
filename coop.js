@@ -1,10 +1,10 @@
 // ===== ПІДПІЛЬНІ БОЇ: двоє проти одного монстра =====
 // Бій складено з двох звичайних: V[0] — перший гравець проти монстра, V[1] — другий. Монстр (сторона 1) у них той самий,
 // тож шкода, отрута й вогонь від обох додаються. Сам він діє щокроку лише проти однієї цілі. Для екрана сторони такі: 0 і 1 — гравці, 2 — монстр
-const COF=8,COT=4,COHP=[1300,2000,2850,4250,5100,6500,8300,12300],COK=[2,3,4,5,5,6,6,7],COU=[0,.2,.4,.7,1.1,1.2,1.5,1.7],coBoss=r=>r===COF||r===COF/2;        // боїв у забігу; через скільки секунд монстр міняє ціль; його здоров'я; сила речей; на скільки рівнів речі вищі
+const COF=8,COT=4,COHP=[1300,2000,2850,4250,5100,6500,8300,9400],COK=[2,3,4,5,5,6,6,7],COU=[0,.2,.4,.7,1.1,1.2,1.5,1.7],coBoss=r=>r===COF||r===COF/2;        // боїв у забігу; через скільки секунд монстр міняє ціль; його здоров'я; сила речей; на скільки рівнів речі вищі
 function seeded(seed,f){const o=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=o}}
 // монстр бою r (від 1) однаковий в обох гравців: його задає назва кімнати
-function coFoe(sd,r){const boss=coBoss(r),k=COK[r-1],was=coIds(sd,r-1);return seeded(sd+r*7919,()=>{const F=rnd((boss?BOSSES:FOES.filter(f=>k>=f.lv[0]&&k<=f.lv[1])).filter(f=>!was.includes(f.id))),q=mkFoe(k,F,false,boss);q.t.forEach(x=>x.t=Math.min(4,x.t+Math.floor(COU[r-1]+Math.random())));return{...q,boss:boss?1:0,hp:Math.round(COHP[r-1]*(1+(F.tr.hp||0)))}})}
+function coFoe(sd,r){const boss=coBoss(r),k=COK[r-1],was=coIds(sd,r-1);return seeded(sd+r*7919,()=>{const F=r===COF?KING:rnd((boss?BOSSES.slice(1):FOES.filter(f=>k>=f.lv[0]&&k<=f.lv[1])).filter(f=>!was.includes(f.id))),q=mkFoe(k,F,false,boss);q.t.forEach(x=>x.t=Math.min(4,x.t+Math.floor(COU[r-1]+Math.random())));return{...q,boss:boss?1:0,hp:Math.round(COHP[r-1]*(1+(F.tr.hp||0)))}})}
 // хто вже був: монстри й боси за забіг не повторюються
 const coMem={},coIds=(sd,r)=>r<1?[]:coMem[sd+':'+r]||=[...coIds(sd,r-1),coFoe(sd,r).id];
 // здобич: три речі, які підійдуть обом. Особлива річ монстра завжди серед них
