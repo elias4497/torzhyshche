@@ -5,7 +5,7 @@ const tally=(S,ev)=>{if(S.co)return coTally(S,ev);const D=S.dt||={psn:[{},{}],br
  if(e.k==='addp'||e.k==='addb'||e.k==='addx'){const d=D[{addp:'psn',addb:'brn',addx:'bld'}[e.k]][e.p],k=own&&s[0]!==e.p?s[1]:'h';d[k]=(d[k]||0)+e.v}
  else if((e.k==='psn'||e.k==='brn'||e.k==='bld')&&!s){const z=e.k+e.p;if(seen[z])continue;seen[z]=1;const d=D[e.k][e.p],a=Object.values(d).reduce((x,y)=>x+y,0);if(a)for(const k in d)if(k!=='h')S.sm[1-e.p][k]+=e.v*d[k]/a}
  else if(own&&/^(dmg|heal|sh)$/.test(e.k))S.sm[s[0]][s[1]]+=e.v}};
-const JT='torzhyshche/log',JMAX=40,jBuild=()=>document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1]||'';
+const JT='torzhyshche/log',JMAX=40,jBuild=()=>document.querySelector('script[src*="engine."]')?.src.split('v=')[1]||'';
 const jLoad=()=>{try{return JSON.parse(localStorage.getItem('torglog'))||[]}catch{return[]}},jSave=l=>{try{localStorage.setItem('torglog',JSON.stringify(l))}catch{}};
 const jTwo=(a,b)=>B.me?[b,a]:[a,b];
 // запис: n та i — імена й номери гравців; d — номер дуелі (однаковий в обох), r — раунд, s — столи [перший, другий], sd — випадковість, a — натиски [крок, хто, чия річ (−1 здібність), яка], x — підсумок
