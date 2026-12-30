@@ -1,15 +1,21 @@
 // ===== МУЗИКА МЕНЮ І ГОЛОС КОРОЛЯ МОГИЛ =====
 // Пісня грає всюди, крім забігу й бою. Файли вантажаться лише тоді, коли потрібні
-const MV='d3ddb3',musOn=()=>G.mus??G.sound,MVOL=.5;
+const MV='d3ddb3',mvN=()=>(G.mus??G.sound)?G.mv??5:0,musOn=()=>mvN()>0,MVOL=()=>1.9*(mvN()/10)**1.5; // десять поділок; п’ята — звичайна гучність
 let muA,muG,muT=0,muOk=false;
 function muWant(){return musOn()&&!document.hidden&&view!=='run'&&view!=='fight'&&!document.querySelector('#qs')}
 function muGo(){if(!muWant()||!ac)return;try{if(!muA){muA=new Audio('music/menu.mp3?m='+MV);muA.loop=true;muA.preload='auto';muG=ac.createGain();muG.gain.value=0;ac.createMediaElementSource(muA).connect(muG).connect(ac.destination)}
-  clearTimeout(muT);muT=0;const p=muA.paused;if(p)muA.play().then(()=>{muOk=true}).catch(()=>{});if(p||muG.to!==1){muG.to=1;muFade(MVOL,1.6)}}catch{}}
+  clearTimeout(muT);muT=0;const p=muA.paused;if(p)muA.play().then(()=>{muOk=true}).catch(()=>{});if(p||muG.to!==1){muG.to=1;muFade(MVOL(),1.6)}}catch{}}
 function muFade(v,s){const t=ac.currentTime,g=muG.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}
 function muStop(fast){if(!muA||muA.paused||muT)return;muG.to=0;if(fast)return muA.pause();muFade(0,1);muT=setTimeout(()=>{muT=0;if(!muWant())muA.pause()},1100)}
 // браузер дозволяє звук лише після дотику
 for(const e of['pointerup','click','keydown'])addEventListener(e,()=>setTimeout(()=>{if(ac?.state==='suspended')ac.resume().catch(()=>{});muGo()},0),true);
 document.addEventListener('visibilitychange',()=>document.hidden?muStop(1):muGo());
+
+// шкала гучності під ноткою: торкнись поділки або тисни − і +
+function mvDraw(){const e=document.querySelector('#mvp');if(!e)return;const n=mvN();e.innerHTML=`<b>Music</b><button data-mv="${Math.max(0,n-1)}" aria-label="Quieter">−</button><span>${[...Array(10).keys()].map(i=>`<i data-mv="${i+1}" class="${i<n?'on':''}" style="height:${9+i*2.2}px"></i>`).join('')}</span><button data-mv="${Math.min(10,n+1)}" aria-label="Louder">+</button>`}
+function mvOpen(){const e=document.querySelector('#mvp');if(e)return e.remove();app.insertAdjacentHTML('beforeend','<div id="mvp"></div>');mvDraw()}
+function mvSet(n){G.mus=n>0;if(n)G.mv=n;save();if(!n)muStop();else if(muA&&!muA.paused&&!muT)muFade(MVOL(),.15);else muGo();mvDraw();document.querySelector('[data-a="mus"]')?.classList.toggle('off',!n)}
+addEventListener('click',e=>{const b=e.target.closest?.('[data-mv]');if(b){e.stopPropagation();return mvSet(+b.dataset.mv)}if(!e.target.closest?.('#mvp,[data-a="mus"]'))document.querySelector('#mvp')?.remove()},true);
 
 // король говорить: файл, напис, скільки секунд напис видно
 const SAY={kneel:'Kneel, merchant.',dead:'You cannot kill the dead!',night:'The night is mine.',coffin:'One more coffin.',crown:'The crown… will find you.'},SAYB={};
