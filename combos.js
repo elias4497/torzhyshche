@@ -14,7 +14,7 @@ const COMBOS=[
 {id:'giants',g:'Велети',n:'Поступ велетів',any:2,of:['axe','scythe','fist','coffin','cannon','trap','block'],t:'приголомшують річ ворога на 1 с, а удари багаторазових ще й проходять крізь щит',f:u=>u.forEach(x=>{if(!x.s.once)x.s.pierce=1;x.s.slow+=1})},
 {id:'siege',g:'Велети',n:'Облога',any:2,of:['barrel','cannon','cauldron','dragon','claw','hydra','axe','bking','sabbat'],t:'перша дія кожної з цих речей на 60% сильніша',f:u=>u.forEach(x=>x.s.first2=1)},
 {id:'keep',g:'Велети',n:'Фортеця',any:2,of:['gargoyle','obelisk','throne','trap','barrel','fist','bigben','forge','scythe','gate'],t:'на початку бою отримуєш 100 щита',f:(u,T)=>T.sh+=100},
-{id:'volley',g:'Залп',n:'Останній залп',any:3,of:Object.keys(ITEMS).filter(k=>ITEMS[k].once),t:'усі твої одноразові речі на 20% сильніші',f:u=>pow(u,1.2)},
+{id:'volley',g:'Залп',n:'Останній залп',any:3,of:Object.keys(ITEMS).filter(k=>ITEMS[k].once&&!(ITEMS[k].fx?.heal&&!ITEMS[k].fx.dmg)),t:'твої одноразові речі на 20% сильніші. Лікувальні не рахуються',f:u=>pow(u,1.2)},
 {id:'plague',g:'Стихія',n:'Чума',any:3,stat:'psn',t:'уся твоя отрута на 20% сильніша',f:(u,T,A)=>mulS(A,'psn',1.2)},
 {id:'blaze',g:'Стихія',n:'Пожежа',any:3,stat:'brn',t:'твій вогонь згасає на чверть повільніше',f:(u,T)=>T.keep=1},
 {id:'wall',g:'Стихія',n:'Стіна',any:3,stat:'sh',t:'усі твої щити на 45% міцніші',f:(u,T,A)=>mulS(A,'sh',1.45)},

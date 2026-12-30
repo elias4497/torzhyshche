@@ -217,7 +217,7 @@ const deckBad=(d,h)=>!Array.isArray(d)||d.length!==DECK||new Set(d).size!==DECK|
 const DECK=12;
 const MULT=[0,1,1.9,3.4,6],MULT1=[0,1,1.5,2.1,2.8], /* одноразові ростуть повільніше: інакше вбивають одним ударом */ TIER=['','Іржа','Залізо','Срібло','Кров'];
 const COPIES=[1,3,7,14],MASTER=.12;                 // копії для майстерності, +12% за рівень
-const CFG={hp:140,shopD:.6,shopO:.5,shopP:.2,hpWin:45,hpDuel:80,gold:14,hearts:3,table:[6,7,8,9,10,10,10,10],stash:8,reroll:1,price:[0,2,4,6],income:w=>7+w,souls:3,soulT:3,push:1.2,pull:1,dark:24,end:45,bones:w=>6+2*w,clear:60,lossB:3,eliteB:10};
+const CFG={hp:140,shopD:.6,shopO:.5,shopP:.2,hpWin:45,hpDuel:80,gold:14,hearts:3,table:[6,7,8,9,10,10,10,10],stash:8,reroll:1,price:[0,2,4,6],income:w=>7+w,souls:3,soulT:3,push:1.2,pull:1,dark:60,end:85,bones:w=>6+2*w,clear:60,lossB:3,eliteB:10};
 // закляття: g золото, hp здоров’я; числа множаться на розмір речі та її рівень
 const ENCH={
 sharp:{n:'Заточка',k:'dmg',v:5,g:5},venom:{n:'Гниль',k:'psn',v:1,g:6},ember:{n:'Жарина',k:'brn',v:3,g:5},ward:{n:'Оберіг',k:'sh',v:6,g:4},balm:{n:'Мазь',k:'heal',v:6,g:4},
