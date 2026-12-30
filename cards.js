@@ -12,29 +12,29 @@ bomb:{n:'Бомба дзвонаря',r:1,w:1,cd:5,fx:{brn:17},once:1,am:'gun',c
 dice:{n:'Кості долі',r:1,w:1,cd:3,fx:{dmg:8},rnd:1,cry:['gold',4]},
 sword:{n:'Меч ката',r:1,w:2,cd:5,fx:{dmg:30},cry:['self','dmg',12]},
 shield:{n:'Щит грішника',r:1,w:2,cd:5,fx:{sh:35},bcSh:25,cry:['all','sh',5]},
-skull:{n:'Череп-шептун',r:1,w:2,cd:6,fx:{psn:8},slow:1.5,cry:['foePsn',8]},
+skull:{n:'Череп-шептун',r:1,w:2,cd:6,fx:{psn:11},q:{spoil:2},slow:1.5,cry:['foePsn',8]},
 xbow:{n:'Арбалет єретика',r:1,w:2,cd:5,fx:{dmg:11},multi:3,cry:['self','dmg',4]},
 axe:{n:'Сокира велетня',r:1,w:3,cd:7,fx:{dmg:66},cry:['self','dmg',12]},
 trap:{n:'Пащека пастки',r:1,w:3,cd:4.5,fx:{dmg:66},slow:4,once:1,uses:1,ug:1,am:'edge',cry:['self','dmg',10]},
 bell:{n:'Поминальний дзвін',r:2,w:1,cd:4,charge:1.3,cry:['nbStart']},
 key:{n:'Іржавий ключ',r:2,w:1,cd:5,fx:{sh:17},gold:2,cry:['slot']},
 ring:{n:'Перстень чуми',r:2,w:1,cd:5,fx:{psn:3},bcPsn:2,cry:['all','psn',1]},
-doll:{n:'Лялька вуду',r:2,w:1,cd:5,slow:1,thorns:4,cry:['self','thorns',4]},
+doll:{n:'Лялька вуду',r:2,w:1,cd:5,slow:1,thorns:7,q:{pay:4},cry:['self','thorns',4]},
 glass:{n:'Пісковий годинник',r:2,w:2,cd:4,haste:3.2,reNb:1,cry:['nbFast',.1]},
 lantern:{n:'Ліхтар душ',r:2,w:2,cd:6,fx:{brn:6},echo:.7,cry:['all','brn',3]},
 heart:{n:'Серце звіра',r:2,w:2,cd:5,fx:{dmg:29,heal:15},cry:['hp',35]},
 hammer:{n:'Молот інквізитора',r:2,w:2,cd:6,fx:{dmg:42},breaker:1,cry:['nb','dmg',8]},
 spider:{n:'Ткачиха',r:2,w:2,cd:5,fx:{psn:6},slow:1.2,cry:['foePsn',10]},
-chalice:{n:'Чаша грішника',r:2,w:2,cd:6,fx:{heal:19},cleanse:1,cry:['all','heal',6]},
+chalice:{n:'Чаша грішника',r:2,w:2,cd:6,fx:{heal:28},q:{share:.25},cleanse:1,cry:['all','heal',6]},
 cauldron:{n:'Казан відьми',r:2,w:3,cd:7,fx:{psn:7,brn:11},cry:['two','psn','brn',1]},
 eyejar:{n:'Всевидяче око',r:3,w:1,cd:5,fx:{dmg:18},nbCrit:.25,cry:['nbCrit',.1]},
-hand:{n:'Рука слави',r:3,w:1,cd:5,copy:1,copies:1,once:1,am:'holy',cry:['slot']},
+hand:{n:'Рука слави',r:3,w:1,cd:8,q:{singe:3},copy:1,copies:1,cry:['slot']},
 book:{n:'Гримуар',r:3,w:2,cd:5,fx:{sh:30},copy:-1,cry:['slot']},
-mask:{n:'Маска крику',r:3,w:2,cd:6,fx:{dmg:20},slowAll:1.5,cry:['nbFast',.12]},
+mask:{n:'Маска крику',r:3,w:2,cd:6,fx:{dmg:20},slowAll:2.6,q:{scare:1},bv:3,cry:['nbFast',.12]},
 cage:{n:'Ворон у клітці',r:3,w:2,cd:4,fx:{dmg:7},multi:4,crit:.2,cry:['self','dmg',3]},
 mirror:{n:'Дзеркало туги',r:3,w:2,cd:5,fx:{sh:26},thorns:8,cry:['self','thorns',6]},
 coffin:{n:'Труна вампіра',r:3,w:3,cd:6,fx:{dmg:62},leech:.6,cry:['hp',50]},
-crown:{n:'Корона зради',r:4,w:2,cd:4,fx:{dmg:14},grow:14,cry:['self','grow',5]},
+crown:{n:'Корона зради',r:4,w:2,cd:4,fx:{dmg:14},grow:18,q:{drag:.1},bv:4,cry:['self','grow',5]},
 scythe:{n:'Коса жнеця',r:4,w:3,cd:6,fx:{dmg:66},exec:1,cry:['self','dmg',14]},
 dragon:{n:'Череп дракона',r:4,w:3,cd:7,fx:{brn:6},start:1,cry:['all','brn',4]},
 obelisk:{n:'Кам’яне коло',r:4,w:3,cd:6,fx:{sh:88},haste:2.5,cry:['lift']},
@@ -50,7 +50,7 @@ compass:{n:'Компас мерців',r:2,w:1,cd:5,fx:{dmg:8},haste:1.6,cry:['n
 snake:{n:'Гадюка',r:2,w:1,cd:4,fx:{psn:4,dmg:3},cry:['self','psn',2]},
 horn:{n:'Ріг облоги',r:2,w:2,cd:7,fx:{dmg:19},charge:1.4,start:1,cry:['all','dmg',4]},
 mace:{n:'Моргенштерн',r:2,w:2,cd:5,fx:{dmg:32},thorns:5,cry:['two','dmg','sh',3]},
-scroll:{n:'Сувій боргу',r:2,w:1,cd:5,fx:{sh:45},gold:3,once:1,am:'holy',cry:['gold',8]},
+scroll:{n:'Сувій боргу',r:2,w:1,cd:5,fx:{sh:27},gold:3,once:1,uses:3,am:'holy',cry:['gold',8]},
 rosary:{n:'Чотки каяття',r:2,w:1,cd:4,fx:{heal:7,sh:7},cry:['two','heal','sh',3]},
 gargoyle:{n:'Горгулья',r:2,w:3,cd:6,fx:{sh:46},thorns:9,cry:['self','thorns',8]},
 scales:{n:'Терези суду',r:3,w:2,cd:5,fx:{dmg:24,sh:18},crit:.3,cry:['nbCrit',.12]},
@@ -58,7 +58,7 @@ orb:{n:'Куля провидиці',r:3,w:2,cd:5,fx:{heal:17},copy:1,slow:1,cry
 bat:{n:'Крила кажана',r:3,w:2,cd:4,fx:{dmg:11},multi:3,leech:.45,cry:['hp',40]},
 stake:{n:'Осиковий кілок',r:3,w:1,cd:5,fx:{dmg:25},exec:1,once:1,uses:1,ug:1,am:'edge',cry:['self','dmg',10]},
 cannon:{n:'Гармата розпачу',r:3,w:3,cd:7,fx:{dmg:108},breaker:1,once:1,am:'gun',cry:['self','dmg',18]},
-phoenix:{n:'Попіл фенікса',r:4,w:2,cd:5,fx:{brn:9,heal:44},once:1,am:'holy',low:1,cry:['hp',70]},
+phoenix:{n:'Попіл фенікса',r:4,w:2,cd:5,fx:{brn:12,heal:58},once:1,am:'holy',low:1,cry:['hp',70]},
 throne:{n:'Трон кісток',r:4,w:3,cd:5,fx:{sh:62},charge:2,cry:['nbStart']},
 moon:{n:'Кривавий місяць',r:4,w:2,cd:5,fx:{dmg:30},nbCrit:.35,leech:.25,cry:['all','dmg',7]},
 hydra:{n:'Гідра',r:4,w:3,cd:6,fx:{psn:10,dmg:10},multi:3,cry:['all','psn',2]},
@@ -66,13 +66,13 @@ wick:{n:'Гніт',r:1,w:1,cd:4,fx:{brn:4},out:9,cry:['all','brn',2]},
 powder:{n:'Порохівниця',r:1,w:1,cd:5,reload:'gun',cry:['nbFast',.1]},
 kettle:{n:'Казанок зілля',r:1,w:1,cd:99,pas:1,brew:['balm','toxin','resin'],cry:['hp',15]},
 whet:{n:'Точило',r:1,w:1,cd:99,pas:1,brew:['shard','patch','oil'],cry:['hp',15]},
-censer:{n:'Кадило',r:1,w:1,cd:5,reload:'holy',cry:['nbFast',.1]},
-host:{n:'Святе причастя',r:2,w:1,cd:4,fx:{sh:50},once:1,am:'holy',cry:['all','sh',5]},
+censer:{n:'Кадило',r:1,w:1,cd:5,fx:{sh:9},q:{purge:.35},cry:['all','sh',4]},
+host:{n:'Святе причастя',r:2,w:1,cd:4,fx:{sh:26},once:1,uses:3,am:'holy',cry:['all','sh',5]},
 sack:{n:'Мішок мародера',r:2,w:2,cd:5,fx:{dmg:31},per:15,cry:['self','dmg',9]},
 smith:{n:'Зброяр',r:3,w:2,cd:3,reloadAll:1,cry:['nbFast',.12]},
 // q — особливі ефекти, їх рахує special() у engine.js, а пояснює QT нижче. bv — підказка боту, скільки ефект вартий
 spade:{n:'Лопата гробаря',r:2,w:2,cd:5,fx:{dmg:32},q:{dig:2},bv:3,cry:['self','dmg',9]},
-urn:{n:'Урна з прахом',r:1,w:1,cd:5,fx:{sh:24},q:{shPer:10},bv:2,once:1,am:'holy',cry:['all','sh',5]},
+urn:{n:'Урна з прахом',r:1,w:1,cd:5,fx:{sh:15},q:{shPer:5},bv:2,cry:['all','sh',5]},
 mine:{n:'Закопана міна',r:3,w:2,cd:2,fx:{dmg:90},q:{amb:1},once:1,am:'gun',cry:['self','dmg',18]},
 tower:{n:'Вежовий щит',r:3,w:3,cd:6,fx:{sh:41},q:{bash:.4},bv:5,cry:['all','sh',6]},
 gaunt:{n:'Латна рукавиця',r:2,w:1,cd:6,q:{parry:1},bv:6,cry:['nbFast',.1]},
@@ -107,7 +107,7 @@ hound:{n:'Могильний пес',r:2,w:2,cd:5,pas:1,fx:{dmg:22},q:{pack:3},b
 bking:{n:'Кістяний король',r:4,w:3,cd:7,q:{throng:20},bv:11,cry:['all','dmg',5]},
 cloak:{n:'Плащ ночі',r:1,w:1,cd:4,fx:{sh:22},q:{pay:3,cape:3},cry:['self','sh',6]},
 gazeh:{n:'Гіпнотичний погляд',r:3,w:2,cd:6,fx:{dmg:26},q:{daze:.25},bv:4,cry:['nbFast',.1]},
-oath:{n:'Кривава клятва',r:4,w:2,cd:5,pas:1,q:{oath:.3},bv:11,cry:['all','dmg',5]},
+oath:{n:'Кривава клятва',r:4,w:2,cd:5,pas:1,q:{oath:.36},bv:11,cry:['all','dmg',5]},
 dart:{n:'Отруйний дротик',r:1,w:1,cd:4,fx:{dmg:8,psn:2},cry:['two','dmg','psn',1]},
 meat:{n:'Протухле м’ясо',r:2,w:2,cd:5,fx:{psn:10},q:{spoil:1},cry:['foePsn',9]},
 flint:{n:'Кресало',r:1,w:1,cd:4,fx:{brn:3},q:{kindle:1},bv:1,cry:['all','brn',2]},
@@ -150,7 +150,7 @@ oil:{n:'Олива для леза',r:0,w:1,cd:99,pr:3,sale:'crit',sv:6},
 // 18 спільних речей: ефекти вибрав сам автор гри. at — у якого ще торговця лежить, якщо за числами не видно
 knuck:{n:'Кований кулак',r:2,w:2,cd:5,fx:{dmg:26},q:{guard:24},bv:2,cry:['two','dmg','sh',3]},
 gate:{n:'Цвинтарна брама',r:3,w:3,cd:5.5,fx:{sh:74},q:{fall:100},bv:3,cry:['all','sh',6]},
-prayer:{n:'Лицарська молитва',r:2,w:1,cd:5,pas:1,bcSh:30,q:{bless:.35},at:'m4',bv:4,cry:['all','sh',4]},
+prayer:{n:'Лицарська молитва',r:2,w:1,cd:5,pas:1,bcSh:30,q:{bless:.35},bv:4,cry:['all','sh',4]},
 rat:{n:'Щурячий король',r:3,w:2,cd:5,q:{swarm:8},at:'m0',bv:6,cry:['nbFast',.1]},
 needles:{n:'Мішечок голок',r:1,w:1,cd:3.5,fx:{dmg:3},multi:2,q:{needle:1},bv:1,cry:['self','dmg',2]},
 pipe:{n:'Дудка щуролова',r:2,w:1,cd:5,pas:1,q:{piper:.13},at:'m2',bv:4,cry:['nbFast',.08]},
@@ -164,7 +164,7 @@ bclock:{n:'Зламаний годинник',r:2,w:1,cd:5,pas:1,q:{early:7},at:
 metro:{n:'Метроном',r:3,w:1,cd:5,pas:1,q:{beat:7},at:'m2',bv:4,cry:['nbCrit',.08]},
 drill:{n:'Піщаний бур',r:2,w:2,cd:5,fx:{dmg:28},q:{snag:1.5},at:'m2',bv:3,cry:['self','dmg',8]},
 bcup:{n:'Кістяна чаша',r:2,w:1,cd:4,fx:{heal:11},q:{fill:.15},at:'m1',bv:4,cry:['all','heal',4]},
-iou:{n:'Боргова розписка',r:3,w:1,cd:5,pas:1,q:{iou:.3},at:'m0',bv:6,cry:['gold',6]},
+iou:{n:'Боргова розписка',r:3,w:1,cd:5,pas:1,q:{iou:.34},bv:6,cry:['gold',6]},
 jester:{n:'Маска блазня',r:2,w:1,cd:4,q:{joke:1},at:'m0',bv:4,cry:['nbCrit',.08]}};
 const COLL=Object.keys(ITEMS).filter(k=>ITEMS[k].r<5&&ITEMS[k].r>0),GOODS=Object.keys(ITEMS).filter(k=>ITEMS[k].r===0),TROPH=Object.keys(ITEMS).filter(k=>ITEMS[k].r===5);
 const RAR=['Дрібничка','Звичайна','Рідкісна','Епічна','Легендарна','Трофей'],RC=['#7fd0a8','#b9a48d','#4fa3f0','#c06bf5','#ffab2e','#ff5f7f'];
@@ -180,6 +180,8 @@ h5:['compass','bell','glass','horn','eyejar','orb','book','gear','pend','sundial
 // їх зараз отримують усі одразу, щоб перевірити в дуелях
 const NEW25=['forge','sala','ashcl','hexl','purif','sabbat','knight','bigben','stopt','rivet','hedge','mail','bones','hound','bking','cloak','gazeh','oath','dart','meat','flint','band','salt','pitch','dsword'],NEW18=['knuck','gate','prayer','rat','needles','pipe','plinth','ladder','block','ptorch','gas','smoke','bclock','metro','drill','bcup','iou','jester'];
 const CLS={};for(const h in CLASS)for(const k of CLASS[h])CLS[k]=h;
+// СВЯТІ Й ПРОКЛЯТІ: продає лише свій торговець. Прокляте сильніше за звичайне, але має кару
+const SETS={holy:['censer','host','rosary','prayer','holyw','urn','bell','hammer','phoenix'],curs:['iou','meat','crown','mask','chalice','oath','doll','skull','hand']},SETOF={};for(const k in SETS)for(const i of SETS[k])SETOF[i]=k;
 const COMMON=COLL.filter(k=>!CLS[k]),OWNMIN=5,poolOf=h=>COLL.filter(k=>!CLS[k]||CLS[k]===h),alienOf=h=>COLL.filter(k=>CLS[k]&&CLS[k]!==h);
 // початкова колода героя: п’ять класових і сім спільних
 const DEF={
@@ -188,7 +190,8 @@ h2:['fang','shroom','vial','kettle','candle','shield','sword'],h1:['vial','knife
 for(const h in DEF)DEF[h]=CLASS[h].slice(0,OWNMIN).concat(DEF[h]);
 // пояснення особливих ефектів простими словами: L росте з рівнем повільно, M швидко
 const n1=v=>String(Math.round(v*10)/10).replace('.',','),pc=v=>Math.round(v*100)+'%';
-const QT={dig:(v)=>['Викопує:',v===2?'кожна друга дія перезаряджає одну твою використану річ':`кожна ${v}-я дія перезаряджає одну твою використану річ`],shPer:(v,L,M)=>['Прах:',`ще +${Math.round(v*M)} щита за кожну використану за бій одноразову річ`],amb:()=>['Засідка:','чекає, доки в тебе лишиться менше половини здоров’я, і вибухає'],
+const purV=(v,t)=>Math.min(.8,v*(1+.3*(t-1)));
+const QT={purge:(v,L,M,t)=>['Святий дим:',`знімає з тебе ${pc(purV(v,t))} отрути, вогню й кровотечі`],dig:(v)=>['Викопує:',v===2?'кожна друга дія перезаряджає одну твою використану річ':`кожна ${v}-я дія перезаряджає одну твою використану річ`],shPer:(v,L,M)=>['Прах:',`ще +${Math.round(v*M)} щита за кожне спрацювання одноразових речей у цьому бою`],amb:()=>['Засідка:','чекає, доки в тебе лишиться менше половини здоров’я, і вибухає'],
 bash:(v,L)=>['Удар щитом:',`б’є на ${pc(v*L)} твого щита, щит не витрачається`],parry:(v,L,M,t)=>['Блок:',t>2?'два наступні удари ворога не завдають шкоди':'наступний удар ворога не завдає шкоди'],thUp:(v,L,M)=>['Обростає:',`твої шипи +${Math.round(v*M)} до кінця бою`],
 fan:(v,L)=>['Роздмухує:',`вогонь на ворозі сильніший на ${pc(v*L)}`],brnHit:(v,L)=>['Жар:',`б’є ще на ${pc(v*L)} вогню, що горить на ворозі`],deton:(v,L)=>['Вибух:',`шкода ${pc(v*L)} від вогню на ворозі, повз щит. Вогонь лишається`],
 weak:(v,L)=>['Слабкість:',`зброя ворога б’є на чверть слабше ${n1(v*L)} с`],psnUp:(v,L)=>['Розводить отруту:',`отрута на ворозі +${pc(v*L)}, щонайменше +2`],wound:(v,L)=>['Рана:',`ворог лікується вдвічі слабше ${n1(v*L)} с`],
@@ -201,7 +204,7 @@ quill:(v,L)=>['Голки:',`б’є силою твоїх шипів, помн�
 horde:(v,L,M)=>['Гурт:',`ще +${Math.round(v*M)} шкоди за кожну дрібну річ на твоєму столі`],pack:(v)=>['Пес:',`кидається на ворога після кожних ${v} дій твоїх дрібних речей`],
 throng:(v,L,M)=>['Військо:',`${Math.round(v*M)} шкоди за кожну річ на твоєму столі, але сусіди втрачають 1 с заряду`],
 daze:(v,L,M,t)=>['Гіпноз:',`річ ворога, найближча до дії, втрачає ${pc(dazeV(v,t))} заряду`],oath:(v,L,M,t)=>['Клятва:',`уся твоя зброя на ${pc(oathV(v,t))} сильніша, але щосекунди ти втрачаєш 2 здоров’я`],
-spoil:(v)=>['Сморід:',`тобі теж дістається ${v} отрути`],kindle:(v,L,M)=>['Розгоряється:',`кожна дія додає ще +${Math.max(1,Math.round(v*M))} вогню до кінця бою`],
+spoil:v=>['Кара:',`кожна дія дає й тобі ${v} отрути`],drag:v=>['Кара:',`сусідні речі на ${pc(v)} повільніші`],scare:v=>['Кара:',`на початку бою твої речі завмирають на ${v} с`],share:v=>['Кара:',`ворог лікується на ${pc(v)} від цього`],singe:v=>['Кара:',`кожна дія обпікає й тебе: ${v} вогню`],kindle:(v,L,M)=>['Розгоряється:',`кожна дія додає ще +${Math.max(1,Math.round(v*M))} вогню до кінця бою`],
 salt:(v,L)=>['Сіль на рани:',`${n1(v*L)} с щити й лікування ворога на 40% слабші`],guard:(v,L,M)=>['Захист:',`якщо в тебе немає щита, дає ще ${Math.round(v*M)} щита`],fall:(v,L,M)=>['Брама падає:',`коли ворог уперше за бій пробиває твій щит, він отримує ${Math.round(v*M)} шкоди`],bless:(v,L,M,t)=>['Благословення:',`увесь щит, який ти отримуєш, більший на ${pc(upV(v,t))}`],
 swarm:(v,L,M)=>['Зграя:',`завдає ${Math.round(v*M)} шкоди за кожну малу річ на твоєму столі`],needle:(v,L,M)=>['Голки:',`кожен удар сильніший на ${Math.round(v*M)} за кожну іншу малу річ на твоєму столі`],piper:(v,L,M,t)=>['Малі вперед:',`твої малі речі на ${pc(upV(v,t))} швидші, а великі на 10% повільніші`],
 plinth:(v,L,M,t)=>['Опора:',`одна велика річ поруч сильніша на ${pc(upV(v,t))}`],curb:(v,L,M,t)=>['Збиває удари:',`наступна дія кожної речі ворога, що б’є кілька разів, має на ${t>2?2:1} ${t>2?'удари':'удар'} менше`],grudge:()=>['Помста:','коли в тебе менше половини здоров’я, заряджається вдвічі швидше'],alt:()=>['По черзі:','раз дає вогонь, раз отруту'],
@@ -212,7 +215,7 @@ joke:(v,L,M)=>['Жарт:',`робить щось одне навмання: ${M
 const BLV=5,BL={};for(const[c,l]of[[.05,'knife nails needles snake jaw cage thornc feather leeches'],[.1,'xbow dart hound bat tentacle trap'],[.15,'sword mace fork axe scythe sickle bblade dsword stake spade claw cleaver block hydra']])for(const k of l.split(' '))BL[k]=c;
 // як ефекти ростуть із рівнем t
 const upV=(v,t)=>v*(1+.4*(t-1)),cind=(v,t)=>Math.round(v*(1+.75*(t-1))),tollV=(v,t)=>v*(1+.3*(t-1)),haltV=(v,t)=>v*(1+.25*(t-1)),refV=(v,t)=>v+.1*(t-1),dazeV=(v,t)=>v*(1+.4*(t-1)),oathV=(v,t)=>v*(1+.35*(t-1));
-const QC={bless:'+щит',swarm:'рій',piper:'малі',plinth:'опора',gas:'газ',early:'старт',beat:'×2',fill:'+лік.',iou:'+сила',joke:'?',parry:'блок',last:'дубль',jinx:'½',coven:'шабаш',toll:'+заряд',halt:'стоп',quill:'голки',reflect:'відбій',throng:'військо',oath:'+сила',cinder:'попіл',salt:'сіль',tar:'смола'};
+const QC={purge:'очищ.',bless:'+щит',swarm:'рій',piper:'малі',plinth:'опора',gas:'газ',early:'старт',beat:'×2',fill:'+лік.',iou:'+сила',joke:'?',parry:'блок',last:'дубль',jinx:'½',coven:'шабаш',toll:'+заряд',halt:'стоп',quill:'голки',reflect:'відбій',throng:'військо',oath:'+сила',cinder:'попіл',salt:'сіль',tar:'смола'};
 const deckBad=(d,h)=>!Array.isArray(d)||d.length!==DECK||new Set(d).size!==DECK||!d.every(k=>poolOf(h).includes(k))||d.filter(k=>CLS[k]).length<OWNMIN;
 const DECK=12;
 const MULT=[0,1,1.9,3.4,6],MULT1=[0,1,1.5,2.1,2.8], /* одноразові ростуть повільніше: інакше вбивають одним ударом */ TIER=['','Іржа','Залізо','Срібло','Кров'];
@@ -247,10 +250,12 @@ const SHOPS=[
 {id:'m6',n:'Чорний ринок',d:'Рівень II, плата кров’ю',say:'Золото? Ні. Простягни руку.',up:1,blood:1,f:()=>1},
 {id:'m7',n:'Збирач трофеїв',d:'Особливі речі ворогів',say:'Їхні господарі вже не проти.',tro:1,f:()=>1},
 {id:'m8',n:'Скупий колекціонер',d:'Лише рідкісні речі, дорого',say:'Руками не чіпати.',top:1,f:()=>1},
+{id:'m10',n:'Старий священник',d:'Святі речі, зняття проклять',say:'Заходь, дитино. Тут безпечно.',th:1,set:'holy',f:()=>1},
+{id:'m11',n:'Проклятий лахмітник',d:'Прокляті речі: сила за плату',say:'Бери. Ціну дізнаєшся потім.',th:1,set:'curs',f:()=>1},
 {id:'m9',n:'Одноокий гармаш',d:'Одноразові речі й перезарядка',say:'Бабахне раз. А з порохом і два.',ammo:1,f:()=>1}];
 // речі гармаша: одноразові (1×) і те, чим їх перезаряджають. У звичайних зброярів і знахарів їх немає
 // am — чим живиться одноразова річ, TOOL — хто саме її перезаряджає
-const TOOL={gun:'powder',holy:'censer'},AMW={gun:'порохову річ',pot:'зілля чи трави',edge:'пастку чи кілок',holy:'священну річ'},RELOAD=[...Object.values(TOOL),'smith','glass'],AMMO=i=>!!(ITEMS[i].once||ITEMS[i].reload||ITEMS[i].reloadAll);
+const TOOL={gun:'powder'},AMW={gun:'порохову річ',pot:'зілля чи трави',edge:'пастку чи кілок',holy:'священну річ'},RELOAD=[...Object.values(TOOL),'smith','glass'],AMMO=i=>!!(ITEMS[i].once||ITEMS[i].reload||ITEMS[i].reloadAll);
 // зілля спрацьовує кілька разів за бій: uses, а з ug ще +1 за кожен рівень
 const USES=x=>{const I=ITEMS[x.id];return I.uses?I.uses+(I.ug?x.t:0):1};
 // казанок у торбі: на кожному новому кроці дня з невеликим шансом варить дрібничку
@@ -341,7 +346,7 @@ const BOSSES=[
 const FOE={hp:[135,262,440,690,1000,1330,1700,2100],w:[3,4,6,7,8,9,10,10],t:[1,1,1.15,1.5,1.7,1.9,2.1,2.3]};
 const HEROES=[
 {id:'h0',tap:k=>['використану річ перезаряджає, іншій дає +50% до наступної дії (одноразовій +25%)','її наступна дія вдвічі слабша'],hp:157,st:'Швидкі комбо й багато речей',n:'Гробар',c:0,s:'femur',p:'торговці мають на одну річ більше',a:'Лопата',t:k=>'речам +2,5 с заряду (крім одноразових), одна перезаряджається'},
-{id:'h4',tap:k=>[`+${13+6*k} щита`,`удар на ${10+6*k} шкоди`],hp:135,st:'Оборона: щити й шипи',n:'Залізна діва',c:0,s:'coin',p:'починає бій зі щитом і шипами, отрута й вогонь слабші на третину',pt:k=>`${35+16*k} щита на початку, шипи ${3+k}, отрута й вогонь по тобі слабші на третину`,a:'Панцир',t:k=>`${75+45*k} щита`},
+{id:'h4',tap:k=>[`+${13+6*k} щита`,`удар на ${10+6*k} шкоди`],hp:135,st:'Оборона: щити й шипи',n:'Залізна діва',c:0,s:'hedge',p:'починає бій зі щитом і шипами, отрута й вогонь слабші на третину',pt:k=>`${35+16*k} щита на початку, шипи ${3+k}, отрута й вогонь по тобі слабші на третину`,a:'Панцир',t:k=>`${75+45*k} щита`},
 {id:'h3',tap:k=>[`наступна дія ще й підпалює: +${7+3*k} вогню`,`одразу ${2+1*k} вогню ворогові`],hp:129,st:'Вогонь: швидкий тиск',n:'Палій',c:0,s:'torch',p:'вогняні речі: +1 вогню',a:'Спалах',t:k=>`${12+7*k} вогню ворогові`},
 {id:'h2',tap:k=>[`наступна дія ще й отруює: +${Math.round(7+1.6*k)} отрути`,`річ зурочено: коли спрацює, ворог отримає ${Math.round(8+1.6*k)} отрути`],hp:158,st:'Отрута: що довше бій, то гірше ворогові',n:'Відьма',c:0,s:'fang',p:'отруйні речі: +1 отрути',a:'Прокляте зілля',t:k=>`отрута ворога ×1,5 і ще +${9+3*k}`},
 {id:'h1',tap:k=>['платиш рівно 10 здоров’я, наступна дія +70% (одноразова +35%)',`висмоктує ${8+5*k} здоров’я`],hp:168,st:'Вампір: б’є й лікується',n:'Кривавий граф',c:0,s:'leeches',p:'лікується на 12% шкоди, що дійшла до здоров’я ворога',a:'Укус',t:k=>`${30+23*k} шкоди й стільки ж лікування`},
