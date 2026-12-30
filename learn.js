@@ -110,7 +110,7 @@ function tutPos(s,T){const l=[s.at||[]].flat(),els=l.map(q=>[...app.querySelecto
  r=[Math.max(2,r[0]-5),Math.max(2,r[1]-5),Math.min(SW-2,r[2]+5),Math.min(SH-2,r[3]+5)];sp.className='';sp.style.cssText=`left:${r[0]}px;top:${r[1]}px;width:${r[2]-r[0]}px;height:${r[3]-r[1]}px`;
  const cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,cl=(v,m)=>Math.max(6,Math.min(m-6,v)),o=[[cx-W/2,r[1]-H-9],[cx-W/2,r[3]+9],[r[2]+9,cy-H/2],[r[0]-W-9,cy-H/2]].map(([x,y])=>{x=cl(x,SW-W);y=cl(y,SH-H);return[x,y,Math.max(0,Math.min(x+W,r[2])-Math.max(x,r[0]))*Math.max(0,Math.min(y+H,r[3])-Math.max(y,r[1]))]}).sort((a,b)=>a[2]-b[2])[0];if(tutS().br){o[0]=SW-W-6;o[1]=SH-H-6}b.style.left=o[0]+'px';b.style.top=o[1]+'px'}
 // чіпати можна лише те, про що йдеться: решта натисків не проходить
-function tutBlock(e){if(!TUT||!e.target.closest||e.target.closest('#nm'))return;const s=tutS(),on=e.target;if(!s||s.free||on.closest('#tut .tb,.end,.stt')||on.closest('[data-a="snd"],[data-a="speed"],.hud [data-a="menu"]'))return;
+function tutBlock(e){if(!TUT||!e.target.closest||e.target.closest('#nm'))return;const s=tutS(),on=e.target;if(!s||s.free||on.closest('#tut .tb,.end,.stt')||on.closest('#mvp,[data-a="snd"],[data-a="speed"],.hud [data-a="menu"]'))return;
  const l=[s.at||[]].flat(),q=l.find(q=>app.querySelector(q)),sel1=[q,s.al].filter(Boolean).join(',');if((!s.go||s.al)&&sel1&&on.closest(sel1))return;e.stopImmediatePropagation();e.preventDefault();if(e.type==='click'){const b=$('#tut .tb');if(b&&!calm)b.animate([{transform:'scale(1.05)'},{transform:'none'}],{duration:200})}}
 for(const k of['pointerdown','click'])addEventListener(k,tutBlock,true);
 addEventListener('click',e=>{const b=e.target.closest('[data-tut]');if(!b)return;e.stopImmediatePropagation();const k=b.dataset.tut;Z.tap();

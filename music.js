@@ -1,21 +1,32 @@
 // ===== МУЗИКА МЕНЮ І ГОЛОС КОРОЛЯ МОГИЛ =====
 // Пісня грає всюди, крім забігу й бою. Файли вантажаться лише тоді, коли потрібні
-const MV='d3ddb3',mvN=()=>(G.mus??G.sound)?G.mv??5:0,musOn=()=>mvN()>0,MVOL=()=>1.9*(mvN()/10)**1.5; // десять поділок; п’ята — звичайна гучність
-let muA,muG,muT=0,muOk=false;
+// Грає так само, як удари: окремий програвач на телефоні не слухався гучності
+const MV='d3ddb3',mvN=()=>(G.mus??G.sound)?G.mvl??50:0,musOn=()=>mvN()>0,MVOL=()=>1.9*(mvN()/100)**2.5;
+let muB,muS=null,muG,muAt=0,muPos=0,muT=0;
 function muWant(){return musOn()&&!document.hidden&&view!=='run'&&view!=='fight'&&!document.querySelector('#qs')}
-function muGo(){if(!muWant()||!ac)return;try{if(!muA){muA=new Audio('music/menu.mp3?m='+MV);muA.loop=true;muA.preload='auto';muG=ac.createGain();muG.gain.value=0;ac.createMediaElementSource(muA).connect(muG).connect(ac.destination)}
-  clearTimeout(muT);muT=0;const p=muA.paused;if(p)muA.play().then(()=>{muOk=true}).catch(()=>{});if(p||muG.to!==1){muG.to=1;muFade(MVOL(),1.6)}}catch{}}
-function muFade(v,s){const t=ac.currentTime,g=muG.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}
-function muStop(fast){if(!muA||muA.paused||muT)return;muG.to=0;if(fast)return muA.pause();muFade(0,1);muT=setTimeout(()=>{muT=0;if(!muWant())muA.pause()},1100)}
+// менша частота, щоб пісня займала менше пам'яті
+const muLoad=()=>muB??=fetch('music/menu.mp3?m='+MV).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{let c=ac;try{c=new(window.OfflineAudioContext||webkitOfflineAudioContext)(2,1,32000)}catch{}return new Promise((y,n)=>c.decodeAudioData(b,y,n))}).then(b=>muB=b).catch(()=>{setTimeout(()=>muB=undefined,15000);return null});
+const muFade=(v,s)=>{const t=ac.currentTime,g=muG.gain;g.cancelScheduledValues(t);g.setTargetAtTime(v,t,s/4)};
+function muGo(){if(!ac||ac.state!=='running'||!muWant())return;if(muT){clearTimeout(muT);muT=0;muFade(MVOL(),1.6)}if(muS)return;const b=muLoad();if(!b||b.then)return;
+ if(!muG){muG=ac.createGain();muG.gain.value=0;muG.connect(ac.destination)}
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(muG);s.start(0,muPos);muAt=ac.currentTime-muPos;muS=s;muFade(MVOL(),1.6)}
+function muEnd(){clearTimeout(muT);muT=0;if(!muS)return;muPos=(ac.currentTime-muAt)%muS.buffer.duration;try{muS.stop()}catch{}muS.disconnect();muS=null;muG.gain.cancelScheduledValues(0);muG.gain.value=0}
+function muStop(fast){if(!muS)return;if(fast)return muEnd();if(muT)return;muFade(0,1);muT=setTimeout(()=>{muT=0;if(!muWant())muEnd()},1100)}
 // браузер дозволяє звук лише після дотику
 for(const e of['pointerup','click','keydown'])addEventListener(e,()=>setTimeout(()=>{if(ac?.state==='suspended')ac.resume().catch(()=>{});muGo()},0),true);
 document.addEventListener('visibilitychange',()=>document.hidden?muStop(1):muGo());
 
-// шкала гучності під ноткою: торкнись поділки або тисни − і +
-function mvDraw(){const e=document.querySelector('#mvp');if(!e)return;const n=mvN();e.innerHTML=`<b>Музика</b><button data-mv="${Math.max(0,n-1)}" aria-label="Тихіше">−</button><span>${[...Array(10).keys()].map(i=>`<i data-mv="${i+1}" class="${i<n?'on':''}" style="height:${9+i*2.2}px"></i>`).join('')}</span><button data-mv="${Math.min(10,n+1)}" aria-label="Гучніше">+</button>`}
-function mvOpen(){const e=document.querySelector('#mvp');if(e)return e.remove();app.insertAdjacentHTML('beforeend','<div id="mvp"></div>');mvDraw()}
-function mvSet(n){G.mus=n>0;if(n)G.mv=n;save();if(!n)muStop();else if(muA&&!muA.paused&&!muT)muFade(MVOL(),.15);else muGo();mvDraw();document.querySelector('[data-a="mus"]')?.classList.toggle('off',!n)}
-addEventListener('click',e=>{const b=e.target.closest?.('[data-mv]');if(b){e.stopPropagation();return mvSet(+b.dataset.mv)}if(!e.target.closest?.('#mvp,[data-a="mus"]'))document.querySelector('#mvp')?.remove()},true);
+// повзунки гучності: відкриваються ноткою або динаміком, тягнуться пальцем
+const mvV=k=>k==='m'?mvN():svN();
+function mvDraw(){for(const k of'ms'){const e=document.querySelector(`#mvp [data-mv="${k}"]`),n=mvV(k);if(!e)return;e.style.setProperty('--v',n/100);e.nextElementSibling.textContent=n}}
+function mvOpen(){const e=document.querySelector('#mvp');if(e)return e.remove();const row=(k,t)=>`<div><b>${t}</b><span class="sl" data-mv="${k}" role="slider" aria-label="${t}"><i></i><u></u></span><em></em></div>`;app.insertAdjacentHTML('beforeend',`<div id="mvp">${row('m','Музика')}${row('s','Удари й голос')}</div>`);mvDraw()}
+function mvSet(k,n){if(k==='s'){G.mus??=G.sound;G.sound=n>0;if(n)G.sv=n;if(ac){bus();mst.out.gain.value=.62*svK()}document.querySelectorAll('[data-a="snd"]').forEach(b=>b.innerHTML=IC.s(G.sound))}
+ else{G.mus=n>0;if(n)G.mvl=n;if(!n)muStop();else if(muS&&!muT)muFade(MVOL(),.12);else muGo();document.querySelector('[data-a="mus"]')?.classList.toggle('off',!n)}mvDraw()}
+// коли гра повернута боком, повзунок на екрані стоїть вертикально
+let mvK=null;const mvAt=e=>{const r=mvK.getBoundingClientRect(),v=r.height>r.width?(e.clientY-r.top-14)/(r.height-28):(e.clientX-r.left-14)/(r.width-28);mvSet(mvK.dataset.mv,Math.round(Math.max(0,Math.min(1,v))*100))};
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-mv]');if(b){e.stopPropagation();e.preventDefault();mvK=b;try{b.setPointerCapture(e.pointerId)}catch{}mvAt(e)}else if(!e.target.closest?.('#mvp,[data-a="mus"],[data-a="snd"]'))document.querySelector('#mvp')?.remove()},true);
+addEventListener('pointermove',e=>{if(mvK){e.stopPropagation();mvAt(e)}},true);
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!mvK)return;e.stopPropagation();const k=mvK.dataset.mv;mvK=null;save();if(k==='s')Z.hit('sword',0)},true);
 
 // король говорить: файл, напис, скільки секунд напис видно
 const SAY={kneel:'На коліна, купче.',dead:'Мертвого не вб’єш!',night:'Ніч належить мені.',coffin:'Ще одна труна.',crown:'Корона… знайде тебе.'},SAYB={};
@@ -23,9 +34,9 @@ let sayN=null,sayE=0,saySt={},sayQ=[];
 const sayLoad=()=>{if(ac&&G.sound)for(const k in SAY)SAYB[k]??=fetch(`music/${k}.mp3?m=${MV}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Promise((y,n)=>ac.decodeAudioData(b,y,n))).catch(()=>{SAYB[k]=undefined;return null})};
 function sayGo(k,cut){const now=Date.now();if(now<sayE&&!cut){sayQ=[k];return}if(cut){sayQ=[];try{sayN?.stop()}catch{}}
  sayE=now+3400;document.querySelector('#say')?.remove();app.insertAdjacentHTML('beforeend',`<div id="say" class="${B?.over?'fin':B?.co?'co':''}">${SAY[k]}</div>`);const el=document.querySelector('#say');setTimeout(()=>el.remove(),3400);
- if(G.sound&&ac){sayLoad();const at=now;SAYB[k]?.then(b=>{if(!b||Date.now()-at>1500)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=bus().gain;s.buffer=b;g.gain.value=1;s.connect(g).connect(ac.destination);s.start();sayN=s;
+ if(G.sound&&ac){sayLoad();const at=now;SAYB[k]?.then(b=>{if(!b||Date.now()-at>1500)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=bus().gain;s.buffer=b;const lm=ac.createDynamicsCompressor();lm.threshold.value=-3;lm.ratio.value=20;lm.attack.value=.002;lm.knee.value=0;g.gain.value=svK();s.connect(g).connect(lm).connect(ac.destination);s.start();sayN=s;
   d.cancelScheduledValues(t);d.setValueAtTime(d.value,t);d.linearRampToValueAtTime(.9,t+.15);d.setValueAtTime(.9,t+b.duration-.2);d.linearRampToValueAtTime(2.4,t+b.duration+.3)})}}
-setInterval(()=>{if(muWant())muOk&&muGo();else muStop();
+setInterval(()=>{if(muWant())muGo();else muStop();
  if(view!=='fight'||!B||B.F?.id!=='f7'){saySt={};sayQ=[];if(view==='run'&&R&&(R.wins>=7||DU?.co&&DU.round>=COF))sayLoad();return}
  const K=B.P[B.P.length-1],s=saySt,once=(k,cut)=>{if(!s[k]){s[k]=1;sayGo(k,cut)}};
  if(B.over){if(!s.end){s.end=1;sayGo(B.over==='win'?'crown':'coffin',1)}return}
